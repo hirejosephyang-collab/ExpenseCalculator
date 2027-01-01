@@ -1275,6 +1275,217 @@ body.sheet-open .app-shell {
 }
 .toast.show { opacity: 1; transform: translate(-50%, 0) scale(1); }
 
+/* Living Budget & Apple Pay Card */
+.living-card {
+  background: var(--surface);
+  border-radius: var(--r-card);
+  padding: 16px 18px;
+  box-shadow: var(--shadow-card);
+  border: 1px solid var(--border);
+  margin-bottom: 14px;
+}
+.living-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.living-title-wrap { min-width: 0; }
+.living-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-3);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.living-sync-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--text-3);
+  flex-shrink: 0;
+}
+.living-sync-dot.connected { background: var(--green); }
+.living-sync-dot.syncing { background: var(--blue); animation: pulse 1s infinite; }
+.living-nums {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin-top: 2px;
+  flex-wrap: wrap;
+}
+.living-spent {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--text-1);
+}
+.living-spent.over { color: var(--red); }
+.living-of {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-3);
+}
+.living-remain {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: var(--r-pill);
+  background: var(--green-soft);
+  color: var(--green);
+}
+.living-remain.warn { background: var(--orange-soft); color: var(--orange); }
+.living-remain.over { background: var(--red-soft); color: var(--red); }
+
+.living-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.mini-pill-btn {
+  height: 32px;
+  padding: 0 11px;
+  border-radius: var(--r-pill);
+  font-size: 12px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--surface-2);
+  color: var(--text-1);
+  border: 1px solid var(--border);
+  white-space: nowrap;
+  transition: transform var(--t-press) var(--ease-ios), background 150ms ease;
+}
+.mini-pill-btn:active { transform: scale(0.95); }
+.mini-pill-btn.primary {
+  background: var(--blue-soft);
+  color: var(--blue);
+  border-color: transparent;
+}
+.mini-pill-btn svg {
+  width: 13px;
+  height: 13px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.mini-pill-btn.spinning svg { animation: spin 0.9s linear infinite; }
+
+.progress-fill.warn { background: var(--orange); }
+.progress-fill.danger { background: var(--red); }
+
+.card-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+.card-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: var(--r-pill);
+  background: var(--surface-2);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+.card-chip strong { color: var(--text-1); font-weight: 700; }
+.card-chip-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+.card-chip-dot.amex { background: var(--blue); }
+.card-chip-dot.td   { background: var(--green); }
+.card-chip-dot.cibc { background: var(--red); }
+.card-chip-dot.other { background: var(--text-3); }
+
+/* Apple Pay Transaction Row inside Day Detail */
+.txn-row {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+  background: transparent;
+}
+.txn-row:last-child { border-bottom: none; }
+.txn-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: var(--blue-soft);
+  color: var(--blue);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.txn-icon.cibc { background: var(--red-soft); color: var(--red); }
+.txn-icon.td   { background: var(--green-soft); color: var(--green); }
+.txn-icon svg {
+  width: 15px;
+  height: 15px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.txn-del-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--text-3);
+  flex-shrink: 0;
+  transition: background 150ms ease, color 150ms ease, transform var(--t-press) var(--ease-ios);
+}
+.txn-del-btn:hover { background: var(--red-soft); color: var(--red); }
+.txn-del-btn:active { transform: scale(0.9); background: var(--red-soft); color: var(--red); }
+.txn-del-btn svg {
+  width: 15px;
+  height: 15px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.day-add-btn {
+  width: 100%;
+  padding: 11px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--blue);
+  border-top: 1px solid var(--border);
+  transition: background 150ms ease;
+}
+.day-add-btn:active { background: var(--surface-2); }
+.day-add-btn svg {
+  width: 14px;
+  height: 14px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2.3;
+  stroke-linecap: round;
+}
+
+.cal-exp.ap { color: var(--blue); }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
@@ -1430,6 +1641,37 @@ body.sheet-open .app-shell {
               <div class="metric-val num" id="kpiLeft">$0</div>
             </div>
           </div>
+        </div>
+
+        <!-- Living Budget $600 Gauge + Apple Pay Card Breakdown -->
+        <div class="living-card" id="livingBudgetCard">
+          <div class="living-head">
+            <div class="living-title-wrap">
+              <div class="living-label">
+                <span class="living-sync-dot" id="apSyncDot"></span>
+                <span id="livingCardLabel">생활비 예산 · 애플페이</span>
+              </div>
+              <div class="living-nums">
+                <span class="living-spent num" id="livingSpentVal">$0.00</span>
+                <span class="living-of num">/ $600</span>
+                <span class="living-remain num" id="livingRemainPill">$600 남음</span>
+              </div>
+            </div>
+            <div class="living-actions">
+              <button class="mini-pill-btn" id="apSyncBtn" type="button" aria-label="애플페이 시트 동기화">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+                <span id="apSyncBtnText">동기화</span>
+              </button>
+              <button class="mini-pill-btn primary" id="openAddTxnBtn" type="button" aria-label="지출 수동 추가">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                추가
+              </button>
+            </div>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill green" id="livingProgressBar" style="width:0%"></div>
+          </div>
+          <div class="card-chips" id="livingCardChips"></div>
         </div>
 
         <div class="insight-stack" id="insightStack"></div>
@@ -1651,6 +1893,42 @@ body.sheet-open .app-shell {
   </div>
 
   <div class="section-row">
+    <span class="section-heading">애플페이 자동 연동 (구글 시트 · 무료)</span>
+  </div>
+  <div class="form-group">
+    <div class="form-row">
+      <label for="apUrlInput">
+        Apps Script URL
+        <small>웹 앱 배포 주소 (/exec)</small>
+      </label>
+      <div class="form-input-wrap">
+        <input type="url" id="apUrlInput" class="wide-input" placeholder="https://script.google.com/..." autocomplete="off">
+      </div>
+    </div>
+    <div class="form-row">
+      <label for="apTokenInput">
+        시크릿 키
+        <small>본인 전용 비밀번호</small>
+      </label>
+      <div class="form-input-wrap">
+        <input type="password" id="apTokenInput" class="wide-input" placeholder="설정하신 시크릿 키" autocomplete="off">
+      </div>
+    </div>
+    <div class="form-row">
+      <label>
+        연결 상태
+        <small id="apSettingsStatus">미연결 (수동 추가는 바로 가능)</small>
+      </label>
+      <div class="form-input-wrap">
+        <button class="fx-refresh-btn" id="testApSyncBtn" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+          동기화
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-row">
     <span class="section-heading">캡처 인식 엔진 (선택 · 무료)</span>
   </div>
   <div class="form-group">
@@ -1748,6 +2026,44 @@ body.sheet-open .app-shell {
   </div>
 </div>
 
+<!-- ═══ SHEET 4: Manual Living / Cash / Card Expense Entry ═══ -->
+<div class="sheet" id="txnSheet" role="dialog" aria-modal="true" aria-labelledby="txnSheetTitle">
+  <div class="sheet-grabber" aria-hidden="true"></div>
+  <div class="sheet-header">
+    <h2 class="sheet-title" id="txnSheetTitle">생활비 지출 추가</h2>
+    <button class="sheet-done-btn" id="saveTxnBtn" type="button">추가</button>
+  </div>
+  <div class="form-group">
+    <div class="form-row">
+      <label for="txnAmountInput">금액 (CAD) <small>$600 예산에 자동 합산</small></label>
+      <div class="form-input-wrap"><input type="number" id="txnAmountInput" step="0.01" inputmode="decimal" placeholder="0.00" style="width:140px"></div>
+    </div>
+    <div class="form-row">
+      <label for="txnMerchantInput">사용처 <small>예: Tim Hortons, Costco</small></label>
+      <div class="form-input-wrap"><input type="text" id="txnMerchantInput" class="wide-input" placeholder="가맹점명"></div>
+    </div>
+    <div class="form-row">
+      <label for="txnCardSelect">결제 수단 <small>CIBC 체크는 현금에서 차감</small></label>
+      <div class="form-input-wrap">
+        <select id="txnCardSelect">
+          <option value="AMEX">AMEX</option>
+          <option value="TD">TD Visa</option>
+          <option value="CIBC 체크">CIBC 체크</option>
+          <option value="현금">현금·기타</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <label for="txnDateInput">날짜 <small>2027년 기준</small></label>
+      <div class="form-input-wrap"><input type="date" id="txnDateInput" min="2027-01-01" max="2027-12-31"></div>
+    </div>
+  </div>
+  <div class="sheet-footer-actions">
+    <button class="text-action-btn" data-close-sheet type="button">취소</button>
+    <span style="font-size:12px;color:var(--text-3)" id="txnSyncHint">시트 연동 시 자동 저장</span>
+  </div>
+</div>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -1796,11 +2112,14 @@ const DEFAULT_ASSETS = {
   cibc:        1766.31,
   fhsa:        2942.38,
   tfsa:        1734.47,
-  wsRrsp:      4359.44,
-  sunlifeRrsp: 4127.36,
-  loanKrw:     14000000,
-  updatedAt:   '2027. 1. 1.'
+  wsRrsp:        4359.44,
+  sunlifeRrsp:   4127.36,
+  loanKrw:       14000000,
+  updatedAt:     '2027. 1. 1.',
+  cibcUpdatedAt: '2027-01-01T00:00:00.000Z'
 };
+
+const LIVING_BUDGET = 600;
 
 const ACCOUNT_DEFS = [
   { id: 'cibc',        name: 'CIBC 체킹',     sub: '가용 현금 · 운영 버퍼', currency: 'CAD', color: 'blue',   group: 'asset', tag: '' },
@@ -1826,6 +2145,10 @@ let state = {
   payPre: 1766.13,
   payPost: 2095.53,
   geminiApiKey: '',
+  applePayUrl: '',
+  applePayToken: '',
+  applePaySyncAt: '',
+  applePayTxns: [],
   assets: { ...DEFAULT_ASSETS },
   checked: {},
   monthOverrides: {}
@@ -1855,6 +2178,7 @@ function loadState() {
       if (!state.payPost || isNaN(state.payPost)) state.payPost = 2095.53;
       if (!state.checked) state.checked = {};
       if (!state.monthOverrides) state.monthOverrides = {};
+      if (!Array.isArray(state.applePayTxns)) state.applePayTxns = [];
       if (!['assets', 'month', 'roadmap'].includes(state.tab)) state.tab = 'assets';
       if (!['calendar', 'list'].includes(state.monthViewMode)) state.monthViewMode = 'calendar';
     }
@@ -2104,6 +2428,248 @@ function isItemDone(item) {
   return state.checked[item.key] !== undefined ? !!state.checked[item.key] : !!item.autoDone;
 }
 
+// ═══════════════════════════════════════════════════════════════
+// Apple Pay Auto-Sync & $600 Living Budget Engine (Apps Script)
+// ═══════════════════════════════════════════════════════════════
+function escHtml(s) {
+  return String(s || '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+}
+
+function normalizeCard(raw) {
+  const s = String(raw || '').trim();
+  const low = s.toLowerCase();
+  if (!s) return '기타';
+  if (/amex|american\s*express|bonvoy|marriott/.test(low)) return 'AMEX';
+  if (/\btd\b|td\s*visa|td\s*cash|td\s*aeroplan/.test(low)) return 'TD';
+  if (/cibc|debit|chequing|체크/.test(low)) return 'CIBC 체크';
+  if (/cash|현금/.test(low)) return '현금';
+  return s.slice(0, 14);
+}
+
+function cardStyleKey(normCard) {
+  if (normCard === 'AMEX') return 'amex';
+  if (normCard === 'TD') return 'td';
+  if (normCard === 'CIBC 체크') return 'cibc';
+  return 'other';
+}
+
+function getMonthTxns(m) {
+  return (state.applePayTxns || [])
+    .filter(t => Number(t.month) === m && Number(t.amount) > 0)
+    .sort((a, b) => (b.day - a.day) || String(b.timestamp || '').localeCompare(String(a.timestamp || '')));
+}
+
+function getCibcAutoDeduction() {
+  const baseTs = state.assets.cibcUpdatedAt || '2027-01-01T00:00:00.000Z';
+  const sum = (state.applePayTxns || []).reduce((acc, t) => {
+    if (normalizeCard(t.card) === 'CIBC 체크' && Number(t.amount) > 0 && String(t.timestamp || '') > baseTs) {
+      return acc + Number(t.amount);
+    }
+    return acc;
+  }, 0);
+  return Number(sum.toFixed(2));
+}
+
+function getEffectiveCibcCash() {
+  const base = Number(state.assets.cibc) || 0;
+  return Math.max(0, Number((base - getCibcAutoDeduction()).toFixed(2)));
+}
+
+function computeMonthFinancials(m, items) {
+  const txns = getMonthTxns(m);
+  const livingSpent = Number(txns.reduce((s, t) => s + Number(t.amount || 0), 0).toFixed(2));
+  const now = new Date();
+  const isPastMonth = now.getFullYear() > 2027 || (now.getFullYear() === 2027 && m < (now.getMonth() + 1));
+  const effectiveLiving = (isPastMonth && txns.length > 0)
+    ? livingSpent
+    : Math.max(LIVING_BUDGET, livingSpent);
+  const livingDelta = Number((effectiveLiving - LIVING_BUDGET).toFixed(2));
+  const baseScheduled = items.reduce((s, x) => s + x.amount, 0);
+  const totalScheduled = Number((baseScheduled + livingDelta).toFixed(2));
+  const income = getEffectiveIncome(m);
+  const surplus = Number((income - totalScheduled).toFixed(2));
+
+  const cardTotals = { amex: 0, td: 0, cibc: 0, other: 0 };
+  txns.forEach(t => {
+    const k = cardStyleKey(normalizeCard(t.card));
+    cardTotals[k] = Number((cardTotals[k] + Number(t.amount || 0)).toFixed(2));
+  });
+
+  return {
+    txns, livingSpent, effectiveLiving, livingDelta, isPastMonth,
+    baseScheduled, totalScheduled, income, surplus, cardTotals
+  };
+}
+
+function isApplePayConnected() {
+  return Boolean(state.applePayUrl && state.applePayUrl.startsWith('http') && state.applePayToken);
+}
+
+function setApSyncVisual(syncing) {
+  const dot = document.getElementById('apSyncDot');
+  const btn = document.getElementById('apSyncBtn');
+  const testBtn = document.getElementById('testApSyncBtn');
+  const statusEl = document.getElementById('apSettingsStatus');
+  if (dot) {
+    dot.className = 'living-sync-dot' + (syncing ? ' syncing' : (isApplePayConnected() ? ' connected' : ''));
+  }
+  if (btn) btn.classList.toggle('spinning', syncing);
+  if (testBtn) testBtn.classList.toggle('spinning', syncing);
+  if (statusEl) {
+    if (syncing) statusEl.textContent = '시트 동기화 중…';
+    else if (isApplePayConnected()) statusEl.textContent = `연결됨${state.applePaySyncAt ? ` · ${state.applePaySyncAt}` : ''}`;
+    else statusEl.textContent = '미연결 (수동 추가는 바로 가능)';
+  }
+}
+
+async function syncApplePaySheet(showNotice = false) {
+  if (!isApplePayConnected()) {
+    setApSyncVisual(false);
+    if (showNotice) {
+      openSettingsSheet(false);
+      setTimeout(() => {
+        const el = document.getElementById('apUrlInput');
+        if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.focus(); }
+      }, 360);
+      showToast('설정에서 Apps Script URL과 시크릿 키를 입력해 주세요');
+    }
+    return false;
+  }
+
+  setApSyncVisual(true);
+  try {
+    const sep = state.applePayUrl.includes('?') ? '&' : '?';
+    const reqUrl = `${state.applePayUrl}${sep}action=list&token=${encodeURIComponent(state.applePayToken)}&_t=${Date.now()}`;
+    const res = await fetch(reqUrl, { method: 'GET', cache: 'no-store' });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    if (!data || data.ok === false) throw new Error(data?.error || '인증 실패 (시크릿 키 확인)');
+
+    const remote = Array.isArray(data.items) ? data.items : [];
+    state.applePayTxns = remote
+      .filter(r => r && Number(r.amount) > 0 && Number(r.month) >= 1 && Number(r.month) <= 12)
+      .map(r => ({
+        id: String(r.id || `ap_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`),
+        timestamp: String(r.timestamp || new Date().toISOString()),
+        date: String(r.date || `2027-${pad2(r.month)}-${pad2(r.day || 1)}`),
+        month: Number(r.month),
+        day: Number(r.day) || 1,
+        amount: Number(Number(r.amount).toFixed(2)),
+        merchant: String(r.merchant || '애플페이 결제').trim(),
+        card: normalizeCard(r.card),
+        source: String(r.source || 'applepay')
+      }));
+
+    state.applePaySyncAt = new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
+    saveState();
+    setApSyncVisual(false);
+    renderAll();
+    if (showNotice) showToast(`애플페이 동기화 완료 (${state.applePayTxns.length}건)`);
+    return true;
+  } catch (err) {
+    setApSyncVisual(false);
+    if (showNotice) showToast(`동기화 오류: ${err.message || '연결 확인 필요'}`);
+    return false;
+  }
+}
+
+async function postToApplePayBridge(payload) {
+  if (!isApplePayConnected()) return null;
+  try {
+    // text/plain avoids CORS OPTIONS preflight on Google Apps Script Web Apps
+    const res = await fetch(state.applePayUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ ...payload, token: state.applePayToken })
+    });
+    if (!res.ok) return null;
+    return await res.json();
+  } catch (e) {
+    return null;
+  }
+}
+
+function openAddTxnSheet(prefillDay = null) {
+  const m = state.month;
+  const daysInMonth = new Date(2027, m, 0).getDate();
+  const today = new Date();
+  const defDay = prefillDay
+    || state.selectedDay
+    || ((today.getFullYear() === 2027 && today.getMonth() + 1 === m) ? today.getDate() : 1);
+  const clampedDay = Math.max(1, Math.min(daysInMonth, defDay));
+
+  document.getElementById('txnAmountInput').value = '';
+  document.getElementById('txnMerchantInput').value = '';
+  document.getElementById('txnCardSelect').value = 'AMEX';
+  document.getElementById('txnDateInput').value = `2027-${pad2(m)}-${pad2(clampedDay)}`;
+  document.getElementById('txnSyncHint').textContent = isApplePayConnected()
+    ? '구글 시트와 양방향 자동 저장'
+    : '로컬 저장 (시트 연동 시 자동 동기화)';
+
+  openSheetById('txnSheet');
+  setTimeout(() => document.getElementById('txnAmountInput').focus(), 340);
+}
+
+async function saveManualTxn() {
+  const amt = parseFloat(document.getElementById('txnAmountInput').value);
+  if (isNaN(amt) || amt <= 0) {
+    showToast('금액을 올바르게 입력해 주세요');
+    return;
+  }
+  const merchant = document.getElementById('txnMerchantInput').value.trim() || '생활비 지출';
+  const card = normalizeCard(document.getElementById('txnCardSelect').value);
+  const dateStr = document.getElementById('txnDateInput').value || `2027-${pad2(state.month)}-01`;
+  const parts = dateStr.split('-').map(Number);
+  const month = (parts[1] >= 1 && parts[1] <= 12) ? parts[1] : state.month;
+  const day = (parts[2] >= 1 && parts[2] <= 31) ? parts[2] : 1;
+
+  const txn = {
+    id: `man_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+    timestamp: new Date().toISOString(),
+    date: `2027-${pad2(month)}-${pad2(day)}`,
+    month,
+    day,
+    amount: Number(amt.toFixed(2)),
+    merchant,
+    card,
+    source: 'manual'
+  };
+
+  state.applePayTxns.unshift(txn);
+  state.month = month;
+  state.selectedDay = day;
+  saveState();
+  closeAllSheets();
+  renderAll();
+  if (navigator.vibrate) navigator.vibrate(10);
+  showToast(`${merchant} ${fmtCAD(txn.amount)} 추가됨`);
+
+  if (isApplePayConnected()) {
+    const resp = await postToApplePayBridge({ action: 'add', ...txn });
+    if (resp && resp.ok) {
+      state.applePaySyncAt = new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
+      saveState();
+      setApSyncVisual(false);
+    }
+  }
+}
+
+async function deleteApplePayTxn(id) {
+  const target = (state.applePayTxns || []).find(t => t.id === id);
+  if (!target) return;
+  if (!confirm(`"${target.merchant} (${fmtCAD(target.amount)})" 내역을 삭제할까요?`)) return;
+
+  state.applePayTxns = state.applePayTxns.filter(t => t.id !== id);
+  saveState();
+  renderAll();
+  if (navigator.vibrate) navigator.vibrate(10);
+  showToast('거래 내역 삭제됨');
+
+  if (isApplePayConnected()) {
+    await postToApplePayBridge({ action: 'delete', id });
+  }
+}
+
 // ─── Live FX ───
 async function fetchLiveFX(showNotice = false) {
   const dot = document.getElementById('fxDot');
@@ -2193,17 +2759,18 @@ function renderAssets() {
   const fx = state.fxRate > 0 ? state.fxRate : DEFAULT_FX;
   const m = state.month;
 
-  const cash = Number(a.cibc) || 0;
+  const cibcDeduct = getCibcAutoDeduction();
+  const cash = getEffectiveCibcCash();
   const invest = (Number(a.fhsa) || 0) + (Number(a.tfsa) || 0) + (Number(a.wsRrsp) || 0) + (Number(a.sunlifeRrsp) || 0);
   const totalAssets = cash + invest;
   const loanCad = (Number(a.loanKrw) || 0) / fx;
   const netWorth = totalAssets - loanCad;
 
-  // Current month savings & spending
+  // Current month savings & spending (includes living overspend / past-month actuals)
   const items = buildMonthItems(m);
-  const income = getEffectiveIncome(m);
-  const spend = items.reduce((s, x) => s + x.amount, 0);
-  const save = income - spend;
+  const fin = computeMonthFinancials(m, items);
+  const spend = fin.totalScheduled;
+  const save = fin.surplus;
 
   document.getElementById('totalAssetsVal').textContent = fmtCAD(totalAssets);
   const loanMan = Math.round((Number(a.loanKrw) || 0) / 10000);
@@ -2229,10 +2796,12 @@ function renderAssets() {
   document.getElementById('openAiKeyBtn').textContent = state.geminiApiKey ? 'AI 키 관리' : 'AI 키 설정';
 
   const renderGroup = (group) => ACCOUNT_DEFS.filter(d => d.group === group).map(def => {
-    const val = Number(a[def.id]) || 0;
+    const val = def.id === 'cibc' ? cash : (Number(a[def.id]) || 0);
     const isKrw = def.currency === 'KRW';
     const primaryAmt = isKrw ? fmtKRW(val) : fmtCAD(val);
-    const subAmt = isKrw ? `약 ${fmtCAD(val / fx)}` : '';
+    const subAmt = isKrw
+      ? `약 ${fmtCAD(val / fx)}`
+      : (def.id === 'cibc' && cibcDeduct > 0 ? `체크결제 -${fmtCAD(cibcDeduct)}` : '');
     const pillHtml = def.tag ? `<span class="pill-tag ${def.color === 'red' ? 'pill-warn' : 'pill-ca'}">${def.tag}</span>` : '';
     return `
       <button class="account-row" type="button" data-acct="${def.id}">
@@ -2263,6 +2832,56 @@ function renderAssets() {
   });
 }
 
+function renderLivingBudgetCard(m, fin) {
+  const spent = fin.livingSpent;
+  const diff = Number((LIVING_BUDGET - spent).toFixed(2));
+  const pct = Math.min(100, Math.round((spent / LIVING_BUDGET) * 100));
+
+  document.getElementById('livingCardLabel').textContent = fin.isPastMonth && fin.txns.length > 0
+    ? `${m}월 생활비 (확정 · ${fin.txns.length}건)`
+    : `${m}월 생활비 · 애플페이${fin.txns.length ? ` (${fin.txns.length}건)` : ''}`;
+
+  const spentEl = document.getElementById('livingSpentVal');
+  spentEl.textContent = fmtCAD(spent);
+  spentEl.className = `living-spent num${spent > LIVING_BUDGET ? ' over' : ''}`;
+
+  const pillEl = document.getElementById('livingRemainPill');
+  const barEl = document.getElementById('livingProgressBar');
+  if (spent > LIVING_BUDGET) {
+    pillEl.textContent = `초과 +${fmtCADShort(spent - LIVING_BUDGET)}`;
+    pillEl.className = 'living-remain over num';
+    barEl.className = 'progress-fill danger';
+  } else if (fin.isPastMonth && fin.txns.length > 0) {
+    pillEl.textContent = `절약 +${fmtCADShort(diff)}`;
+    pillEl.className = 'living-remain num';
+    barEl.className = 'progress-fill green';
+  } else if (pct >= 80) {
+    pillEl.textContent = `${fmtCADShort(diff)} 남음`;
+    pillEl.className = 'living-remain warn num';
+    barEl.className = 'progress-fill warn';
+  } else {
+    pillEl.textContent = `${fmtCADShort(diff)} 남음`;
+    pillEl.className = 'living-remain num';
+    barEl.className = 'progress-fill green';
+  }
+  barEl.style.width = `${pct}%`;
+
+  const chipsEl = document.getElementById('livingCardChips');
+  const ct = fin.cardTotals;
+  const chipList = [];
+  if (ct.amex > 0)  chipList.push(`<span class="card-chip"><span class="card-chip-dot amex"></span>AMEX <strong class="num">${fmtCAD(ct.amex)}</strong></span>`);
+  if (ct.td > 0)    chipList.push(`<span class="card-chip"><span class="card-chip-dot td"></span>TD <strong class="num">${fmtCAD(ct.td)}</strong></span>`);
+  if (ct.cibc > 0)  chipList.push(`<span class="card-chip"><span class="card-chip-dot cibc"></span>CIBC 체크 <strong class="num">${fmtCAD(ct.cibc)}</strong></span>`);
+  if (ct.other > 0) chipList.push(`<span class="card-chip"><span class="card-chip-dot other"></span>현금·기타 <strong class="num">${fmtCAD(ct.other)}</strong></span>`);
+
+  if (chipList.length) {
+    chipsEl.innerHTML = chipList.join('');
+  } else {
+    chipsEl.innerHTML = `<span style="font-size:11.5px;color:var(--text-3)">${isApplePayConnected() ? '애플페이 시트 연결됨 · 결제 시 자동 기록' : '애플페이 결제 시 자동 집계 · 우측 추가 버튼으로 직접 기록'}</span>`;
+  }
+  setApSyncVisual(false);
+}
+
 // ─── Render TAB 2: This Month ───
 function renderMonth() {
   const m = state.month;
@@ -2270,6 +2889,7 @@ function renderMonth() {
   const pays = getBiweeklyDatesInMonth(PAYDAY_ANCHOR, m);
   const leases = getBiweeklyDatesInMonth(LEASE_ANCHOR, m);
   const items = buildMonthItems(m);
+  const fin = computeMonthFinancials(m, items);
   const fx = state.fxRate > 0 ? state.fxRate : DEFAULT_FX;
 
   document.getElementById('monthTitle').textContent = `2027년 ${m}월`;
@@ -2290,19 +2910,21 @@ function renderMonth() {
   document.getElementById('prevMonthBtn').disabled = (m <= 1);
   document.getElementById('nextMonthBtn').disabled = (m >= 12);
 
-  const income = getEffectiveIncome(m);
-  const scheduled = items.reduce((s, x) => s + x.amount, 0);
+  const income = fin.income;
+  const scheduled = fin.totalScheduled;
   const paidItems = items.filter(isItemDone);
-  const paidSum = paidItems.reduce((s, x) => s + x.amount, 0);
+  const paidSum = paidItems.reduce((s, x) => s + x.amount, 0) + Math.max(0, fin.livingDelta);
   const leftSum = Math.max(0, scheduled - paidSum);
-  const surplus = income - scheduled;
+  const surplus = fin.surplus;
   const pct = items.length ? Math.round((paidItems.length / items.length) * 100) : 0;
 
   const heroEl = document.getElementById('heroSurplus');
   if (state.hideIncome) {
     heroEl.textContent = fmtCAD(scheduled);
     heroEl.className = 'hero-amount num';
-    document.getElementById('heroCaption').textContent = `${m}월 예정 지출`;
+    document.getElementById('heroCaption').textContent = fin.livingDelta > 0
+      ? `${m}월 예정 지출 (생활비 +${fmtCADShort(fin.livingDelta)} 초과)`
+      : `${m}월 예정 지출`;
     document.getElementById('heroSubline').textContent = '수입 숨김 중 · 상단 눈 아이콘으로 보기';
     document.getElementById('kpiIncome').textContent = '••••';
     document.getElementById('kpiIncome').className = 'metric-val muted num';
@@ -2320,6 +2942,8 @@ function renderMonth() {
   document.getElementById('paidProgressBar').style.width = `${pct}%`;
   document.getElementById('kpiPaid').textContent = fmtCADShort(paidSum);
   document.getElementById('kpiLeft').textContent = fmtCADShort(leftSum);
+
+  renderLivingBudgetCard(m, fin);
 
   // Insights
   const loanInfo = KWANGJU_LOAN_PLAN[m];
@@ -2450,6 +3074,7 @@ function renderMonth() {
 
 function renderCalendarSection(m, items) {
   const incomes = state.hideIncome ? [] : buildMonthIncomeEvents(m);
+  const monthTxns = getMonthTxns(m);
   const incLegend = document.getElementById('calLegendIncome');
   if (incLegend) incLegend.style.display = state.hideIncome ? 'none' : 'inline-flex';
   const daysInMonth = new Date(2027, m, 0).getDate();
@@ -2460,13 +3085,15 @@ function renderCalendarSection(m, items) {
   // Group events by day
   const expByDay = {};
   const incByDay = {};
+  const txnByDay = {};
   items.forEach(it => { (expByDay[it.day] ||= []).push(it); });
   incomes.forEach(ev => { (incByDay[ev.day] ||= []).push(ev); });
+  monthTxns.forEach(tx => { (txnByDay[tx.day] ||= []).push(tx); });
 
   // Pick a smart default selectedDay if none or out of range
   if (!state.selectedDay || state.selectedDay < 1 || state.selectedDay > daysInMonth) {
-    const eventDays = Array.from(new Set([...Object.keys(expByDay), ...Object.keys(incByDay)].map(Number))).sort((a, b) => a - b);
-    const upcoming = eventDays.find(d => d >= Math.max(1, todayDay) && ((expByDay[d] || []).some(x => x.amount > 0) || (incByDay[d] || []).length > 0));
+    const eventDays = Array.from(new Set([...Object.keys(expByDay), ...Object.keys(incByDay), ...Object.keys(txnByDay)].map(Number))).sort((a, b) => a - b);
+    const upcoming = eventDays.find(d => d >= Math.max(1, todayDay) && ((expByDay[d] || []).some(x => x.amount > 0) || (incByDay[d] || []).length > 0 || (txnByDay[d] || []).length > 0));
     state.selectedDay = upcoming || eventDays[0] || 1;
   }
 
@@ -2479,10 +3106,14 @@ function renderCalendarSection(m, items) {
     const isCaHol = !!CA_HOLIDAYS_2027[dKey];
     const dayExps = (expByDay[d] || []).filter(x => x.amount > 0);
     const dayIncs = incByDay[d] || [];
+    const dayTxns = txnByDay[d] || [];
     const expSum = dayExps.reduce((s, x) => s + x.amount, 0);
     const incSum = dayIncs.reduce((s, x) => s + x.amount, 0);
-    const allDone = dayExps.length > 0 && dayExps.every(isItemDone);
+    const txnSum = dayTxns.reduce((s, x) => s + x.amount, 0);
+    const outSum = expSum + txnSum;
+    const allDone = dayExps.length > 0 && dayTxns.length === 0 && dayExps.every(isItemDone);
     const hasWarn = dayExps.some(x => x.pillClass === 'pill-warn');
+    const apOnly = dayExps.length === 0 && dayTxns.length > 0;
 
     const cls = [
       'cal-cell',
@@ -2492,12 +3123,13 @@ function renderCalendarSection(m, items) {
       d === state.selectedDay ? 'selected' : ''
     ].filter(Boolean).join(' ');
 
+    const expCls = allDone ? 'all-done' : (hasWarn ? 'warn' : (apOnly ? 'ap' : ''));
     html += `
       <button class="${cls}" type="button" data-cal-day="${d}" aria-label="${m}월 ${d}일">
         <span class="cal-day-num num">${d}</span>
         <span class="cal-amts">
           ${incSum > 0 ? `<span class="cal-inc">+$${fmtCalAmt(incSum)}</span>` : ''}
-          ${expSum > 0 ? `<span class="cal-exp ${allDone ? 'all-done' : (hasWarn ? 'warn' : '')}">-$${fmtCalAmt(expSum)}</span>` : ''}
+          ${outSum > 0 ? `<span class="cal-exp ${expCls}">-$${fmtCalAmt(outSum)}</span>` : ''}
         </span>
       </button>
     `;
@@ -2528,9 +3160,12 @@ function renderCalendarSection(m, items) {
 
   const selIncs = incByDay[selD] || [];
   const selExps = expByDay[selD] || [];
-  const netDay = selIncs.reduce((s, x) => s + x.amount, 0) - selExps.reduce((s, x) => s + x.amount, 0);
+  const selTxns = txnByDay[selD] || [];
+  const netDay = selIncs.reduce((s, x) => s + x.amount, 0)
+    - selExps.reduce((s, x) => s + x.amount, 0)
+    - selTxns.reduce((s, x) => s + x.amount, 0);
   const sumEl = document.getElementById('dayDetailSum');
-  if (!selIncs.length && !selExps.length) {
+  if (!selIncs.length && !selExps.length && !selTxns.length) {
     sumEl.textContent = '';
   } else {
     sumEl.textContent = `${netDay >= 0 ? '+' : ''}${fmtCAD(netDay)}`;
@@ -2538,8 +3173,15 @@ function renderCalendarSection(m, items) {
   }
 
   const detailEl = document.getElementById('dayDetailList');
-  if (!selIncs.length && !selExps.length) {
-    detailEl.innerHTML = '<div class="empty-state" style="padding:20px 16px">예정된 입출금이 없는 날이에요</div>';
+  const addDayBtnHtml = `
+    <button class="day-add-btn" type="button" id="dayQuickAddBtn">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      ${m}월 ${selD}일 생활비 지출 추가
+    </button>
+  `;
+
+  if (!selIncs.length && !selExps.length && !selTxns.length) {
+    detailEl.innerHTML = `<div class="empty-state" style="padding:18px 16px">${state.hideIncome ? '예정된 지출이 없는 날이에요' : '예정된 입출금이 없는 날이에요'}</div>${addDayBtnHtml}`;
   } else {
     const incRows = selIncs.map(ev => `
       <div class="income-row">
@@ -2586,7 +3228,34 @@ function renderCalendarSection(m, items) {
       `;
     }).join('');
 
-    detailEl.innerHTML = incRows + expRows;
+    const txnRows = selTxns.map(tx => {
+      const normCard = normalizeCard(tx.card);
+      const ck = cardStyleKey(normCard);
+      const srcLabel = tx.source === 'manual' ? '직접 입력' : '애플페이';
+      const cardMeta = normCard === 'CIBC 체크' ? `${srcLabel} · CIBC 현금 차감` : `${srcLabel} · $600 예산`;
+      return `
+        <div class="txn-row">
+          <span class="txn-icon ${ck}" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+          </span>
+          <span class="row-main">
+            <span class="row-title-line">
+              <span class="row-title">${escHtml(tx.merchant)}</span>
+              <span class="pill-tag ${ck === 'cibc' ? 'pill-warn' : (ck === 'td' ? 'pill-free' : 'pill-ca')}">${escHtml(normCard)}</span>
+            </span>
+            <span class="row-meta">${cardMeta}</span>
+          </span>
+          <span class="row-right">
+            <span class="row-amount num">${fmtCAD(tx.amount)}</span>
+            <button class="txn-del-btn" type="button" data-del-txn="${escHtml(tx.id)}" aria-label="거래 삭제" title="환불·취소 삭제">
+              <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+            </button>
+          </span>
+        </div>
+      `;
+    }).join('');
+
+    detailEl.innerHTML = incRows + expRows + txnRows + addDayBtnHtml;
     detailEl.querySelectorAll('[data-day-key]').forEach(row => {
       row.addEventListener('click', () => {
         const key = row.dataset.dayKey;
@@ -2597,13 +3266,19 @@ function renderCalendarSection(m, items) {
         renderMonth();
       });
     });
+    detailEl.querySelectorAll('[data-del-txn]').forEach(btn => {
+      btn.addEventListener('click', () => deleteApplePayTxn(btn.dataset.delTxn));
+    });
   }
+  const quickAdd = document.getElementById('dayQuickAddBtn');
+  if (quickAdd) quickAdd.addEventListener('click', () => openAddTxnSheet(selD));
 }
 
 // ─── Render TAB 3: Roadmap (Live Asset Linked!) ───
 function renderRoadmap() {
   const a = state.assets;
-  const cashPct = Math.min(100, Math.round((Number(a.cibc) / 4022) * 100));
+  const cashNow = getEffectiveCibcCash();
+  const cashPct = Math.min(100, Math.round((cashNow / 4022) * 100));
   const loanNow = Math.max(0, Number(a.loanKrw) || 0);
   const loanPaidPct = Math.min(100, Math.max(0, Math.round(((14000000 - loanNow) / 14000000) * 100)));
   const carPct = Math.min(100, Math.round((Number(a.tfsa) / 2500) * 100));
@@ -2616,7 +3291,7 @@ function renderRoadmap() {
           <span class="goal-label">비상금+버퍼</span>
           <span class="goal-badge green">${cashPct}%</span>
         </div>
-        <div class="goal-val num">${fmtCADShort(a.cibc)}</div>
+        <div class="goal-val num">${fmtCADShort(cashNow)}</div>
         <div class="goal-sub">목표 $4,022 (비상금 $3k)</div>
       </div>
       <div class="progress-track"><div class="progress-fill green" style="width:${cashPct}%"></div></div>
@@ -2659,9 +3334,9 @@ function renderRoadmap() {
   const rows = [];
   for (let i = 1; i <= 12; i++) {
     const items = buildMonthItems(i);
-    const inc = getEffectiveIncome(i);
-    const exp = items.reduce((s, x) => s + x.amount, 0);
-    const surp = inc - exp;
+    const fin = computeMonthFinancials(i, items);
+    const exp = fin.totalScheduled;
+    const surp = fin.surplus;
     const loan = KWANGJU_LOAN_PLAN[i] ? KWANGJU_LOAN_PLAN[i].endLoan : 0;
     const meta = MONTH_META[i];
     rows.push(`
@@ -2721,7 +3396,7 @@ function switchTab(tab) {
 function closeAllSheets() {
   document.body.classList.remove('sheet-open');
   document.getElementById('sheetBackdrop').classList.remove('open');
-  ['settingsSheet', 'accountSheet', 'scanSheet'].forEach(id => document.getElementById(id).classList.remove('open'));
+  ['settingsSheet', 'accountSheet', 'scanSheet', 'txnSheet'].forEach(id => document.getElementById(id).classList.remove('open'));
 }
 
 function openSheetById(id) {
@@ -2748,7 +3423,10 @@ function openSettingsSheet(focusAi = false) {
   document.getElementById('amexInput').value = ov.amex || '';
   document.getElementById('tdInput').value = ov.td || '';
   document.getElementById('extraInput').value = ov.extra || '';
+  document.getElementById('apUrlInput').value = state.applePayUrl || '';
+  document.getElementById('apTokenInput').value = state.applePayToken || '';
   document.getElementById('geminiKeyInput').value = state.geminiApiKey || '';
+  setApSyncVisual(false);
 
   openSheetById('settingsSheet');
   if (focusAi) {
@@ -2786,6 +3464,8 @@ function syncSettingsInputs() {
     td: parseFloat(document.getElementById('tdInput').value) || 0,
     extra: parseFloat(document.getElementById('extraInput').value) || 0
   };
+  state.applePayUrl = document.getElementById('apUrlInput').value.trim();
+  state.applePayToken = document.getElementById('apTokenInput').value.trim();
   state.geminiApiKey = document.getElementById('geminiKeyInput').value.trim();
   saveState();
   renderAll();
@@ -2798,10 +3478,12 @@ function openAccountSheet(id) {
   editingAccountId = id;
   document.getElementById('acctSheetTitle').textContent = def.name;
   document.getElementById('acctFieldLabel').textContent = def.currency === 'KRW' ? '대출 잔액 (원)' : '현재 잔액 (CAD)';
-  document.getElementById('acctFieldHint').textContent = def.sub;
+  document.getElementById('acctFieldHint').textContent = id === 'cibc'
+    ? '저장 시점 이후의 CIBC 체크 결제만 자동 차감됩니다'
+    : def.sub;
   const inp = document.getElementById('acctAmountInput');
   inp.step = def.currency === 'KRW' ? '1' : '0.01';
-  inp.value = state.assets[id] ?? 0;
+  inp.value = id === 'cibc' ? getEffectiveCibcCash() : (state.assets[id] ?? 0);
   document.getElementById('acctLastUpdated').textContent = state.assets.updatedAt ? `최근 수정: ${state.assets.updatedAt}` : '';
   openSheetById('accountSheet');
   setTimeout(() => { inp.focus(); inp.select(); }, 340);
@@ -2813,6 +3495,9 @@ function saveAccountEdit() {
   if (!isNaN(val) && val >= 0) {
     state.assets[editingAccountId] = editingAccountId === 'loanKrw' ? Math.round(val) : Number(val.toFixed(2));
     state.assets.updatedAt = new Date().toLocaleDateString('ko-KR');
+    if (editingAccountId === 'cibc') {
+      state.assets.cibcUpdatedAt = new Date().toISOString();
+    }
     saveState();
     renderAll();
     if (navigator.vibrate) navigator.vibrate(10);
@@ -3051,6 +3736,7 @@ function applyScannedAssets() {
       const n = parseFloat(raw);
       if (n >= 0) {
         state.assets[f.key] = f.key === 'loanKrw' ? Math.round(n) : Number(n.toFixed(2));
+        if (f.key === 'cibc') state.assets.cibcUpdatedAt = new Date().toISOString();
         updated++;
       }
     }
@@ -3133,11 +3819,16 @@ document.getElementById('sheetBackdrop').addEventListener('click', closeAllSheet
 document.querySelectorAll('[data-close-sheet]').forEach(b => b.addEventListener('click', closeAllSheets));
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeAllSheets(); });
 
-['fxInput', 'payPreInput', 'payPostInput', 'incomeInput', 'amexInput', 'tdInput', 'extraInput', 'geminiKeyInput'].forEach(id => {
+['fxInput', 'payPreInput', 'payPostInput', 'incomeInput', 'amexInput', 'tdInput', 'extraInput', 'apUrlInput', 'apTokenInput', 'geminiKeyInput'].forEach(id => {
   document.getElementById(id).addEventListener('input', syncSettingsInputs);
 });
 document.getElementById('promoMonthSelect').addEventListener('change', syncSettingsInputs);
 document.getElementById('refreshFxBtn').addEventListener('click', () => fetchLiveFX(true));
+document.getElementById('apSyncBtn').addEventListener('click', () => syncApplePaySheet(true));
+document.getElementById('testApSyncBtn').addEventListener('click', () => syncApplePaySheet(true));
+document.getElementById('openAddTxnBtn').addEventListener('click', () => openAddTxnSheet(null));
+document.getElementById('saveTxnBtn').addEventListener('click', saveManualTxn);
+document.getElementById('txnMerchantInput').addEventListener('keydown', e => { if (e.key === 'Enter') saveManualTxn(); });
 
 document.getElementById('saveAccountBtn').addEventListener('click', saveAccountEdit);
 document.getElementById('acctAmountInput').addEventListener('keydown', e => { if (e.key === 'Enter') saveAccountEdit(); });
@@ -3173,6 +3864,10 @@ document.getElementById('clearAllDataBtn').addEventListener('click', () => {
   state.payPre = 1766.13;
   state.payPost = 2095.53;
   state.geminiApiKey = '';
+  state.applePayUrl = '';
+  state.applePayToken = '';
+  state.applePaySyncAt = '';
+  state.applePayTxns = [];
   state.assets = { ...DEFAULT_ASSETS };
   state.fxSource = 'default';
   closeAllSheets();
@@ -3181,12 +3876,20 @@ document.getElementById('clearAllDataBtn').addEventListener('click', () => {
   showToast('전체 데이터 초기화 완료');
 });
 
+// Auto-sync Apple Pay sheet whenever user returns to app after tapping Apple Pay
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && isApplePayConnected()) {
+    syncApplePaySheet(false);
+  }
+});
+
 // ─── Boot ───
 loadState();
 applyTheme();
 switchTab(state.tab || 'assets');
 renderAll();
 if (state.fxSource !== 'manual') fetchLiveFX(false);
+if (isApplePayConnected()) syncApplePaySheet(false);
 </script>
 </body>
 </html>
