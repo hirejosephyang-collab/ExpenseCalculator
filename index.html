@@ -684,6 +684,202 @@ body.sheet-open .app-shell {
 .seg-btn.active { color: var(--text-1); }
 .seg-btn:active { transform: scale(0.96); }
 
+.segmented.two-col {
+  grid-template-columns: repeat(2, 1fr);
+}
+.segmented.two-col .segmented-thumb {
+  width: calc((100% - 6px) / 2);
+}
+
+/* ─── Toss × Apple Monthly Calendar ─── */
+.cal-view-wrap { display: none; }
+.cal-view-wrap.active { display: block; animation: viewIn 220ms var(--ease-ios) both; }
+.list-view-wrap { display: none; }
+.list-view-wrap.active { display: block; animation: viewIn 220ms var(--ease-ios) both; }
+
+.calendar-card {
+  background: var(--surface);
+  border-radius: var(--r-xl);
+  padding: 14px 10px 12px;
+  margin-bottom: var(--sp-4);
+  box-shadow: var(--shadow-card);
+  border: 0.5px solid var(--separator);
+}
+
+.cal-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  text-align: center;
+  margin-bottom: 6px;
+}
+
+.cal-wd {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-3);
+  padding: 4px 0;
+}
+.cal-wd.sun { color: var(--red); opacity: 0.85; }
+.cal-wd.sat { color: var(--blue); opacity: 0.85; }
+
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+
+.cal-cell {
+  min-height: 58px;
+  border-radius: 12px;
+  padding: 5px 1px 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 2px;
+  position: relative;
+  transition: background var(--t-press) ease, transform var(--t-press) var(--ease-ios);
+}
+
+.cal-cell:active:not(.empty) {
+  transform: scale(0.91);
+  background: var(--fill-pressed);
+}
+
+.cal-cell.empty {
+  pointer-events: none;
+}
+
+.cal-cell.selected {
+  background: var(--blue-soft);
+}
+
+.cal-day-num {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  transition: background 180ms var(--ease-ios), color 180ms ease, transform 240ms var(--ease-spring);
+}
+
+.cal-cell.sun .cal-day-num { color: var(--red); }
+.cal-cell.sat .cal-day-num { color: var(--blue); }
+
+.cal-cell.today .cal-day-num {
+  background: var(--fill-primary);
+  font-weight: 800;
+}
+
+.cal-cell.selected .cal-day-num {
+  background: var(--blue);
+  color: #ffffff !important;
+  font-weight: 700;
+  transform: scale(1.04);
+}
+
+.cal-amts {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  gap: 1px;
+  min-height: 24px;
+}
+
+.cal-inc, .cal-exp {
+  font-size: 9.5px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.cal-inc { color: var(--green); }
+.cal-exp { color: var(--text-2); }
+.cal-exp.warn { color: var(--orange); }
+.cal-exp.all-done { color: var(--text-3); opacity: 0.45; text-decoration: line-through; }
+
+.cal-legend {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 0.5px solid var(--separator);
+  font-size: 11px;
+  color: var(--text-3);
+}
+
+.cal-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.cal-legend-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+
+/* Selected Day Detail Card */
+.day-detail-wrap {
+  animation: viewIn 200ms var(--ease-ios) both;
+}
+
+.income-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: 12px var(--sp-4);
+  min-height: 54px;
+  position: relative;
+}
+
+.income-row + .expense-row::before,
+.income-row + .income-row::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 54px;
+  right: 0;
+  height: 0.5px;
+  background: var(--separator);
+}
+
+.income-dot-icon {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--green-soft);
+  color: var(--green);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.income-dot-icon svg {
+  width: 13px;
+  height: 13px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.row-amount.green { color: var(--green); }
+
 /* ─── Expense Checklist Row ─── */
 .expense-row {
   width: 100%;
@@ -1234,19 +1430,58 @@ body.sheet-open .app-shell {
 
         <div class="insight-stack" id="insightStack"></div>
 
-        <div class="segmented" role="tablist" aria-label="카테고리 필터">
-          <div class="segmented-thumb" id="segThumb" aria-hidden="true"></div>
-          <button class="seg-btn active" role="tab" aria-selected="true" data-filter="all">전체</button>
-          <button class="seg-btn" role="tab" aria-selected="false" data-filter="ca">캐나다</button>
-          <button class="seg-btn" role="tab" aria-selected="false" data-filter="kr">한국송금</button>
-          <button class="seg-btn" role="tab" aria-selected="false" data-filter="life">생활·카드</button>
+        <!-- Primary View Switcher: 캘린더 (기본) | 목록 -->
+        <div class="segmented two-col" role="tablist" aria-label="보기 방식">
+          <div class="segmented-thumb" id="viewModeThumb" aria-hidden="true"></div>
+          <button class="seg-btn active" role="tab" aria-selected="true" data-mode="calendar">캘린더</button>
+          <button class="seg-btn" role="tab" aria-selected="false" data-mode="list">목록</button>
         </div>
 
-        <div class="section-row">
-          <span class="section-heading" id="listCountLabel">지출 · 0건</span>
-          <button class="section-right-btn" id="resetMonthCheckBtn" type="button">체크 초기화</button>
+        <!-- Calendar View (Default) -->
+        <div class="cal-view-wrap active" id="calendarViewWrap">
+          <div class="calendar-card">
+            <div class="cal-weekdays" aria-hidden="true">
+              <div class="cal-wd sun">일</div>
+              <div class="cal-wd">월</div>
+              <div class="cal-wd">화</div>
+              <div class="cal-wd">수</div>
+              <div class="cal-wd">목</div>
+              <div class="cal-wd">금</div>
+              <div class="cal-wd sat">토</div>
+            </div>
+            <div class="cal-grid" id="calGrid"></div>
+            <div class="cal-legend">
+              <span class="cal-legend-item"><span class="cal-legend-dot" style="background:var(--green)"></span>수입(급여)</span>
+              <span class="cal-legend-item"><span class="cal-legend-dot" style="background:var(--text-2)"></span>지출</span>
+              <span class="cal-legend-item"><span class="cal-legend-dot" style="background:var(--orange)"></span>3회차·이사</span>
+            </div>
+          </div>
+
+          <div class="day-detail-wrap" id="dayDetailWrap">
+            <div class="section-row">
+              <span class="section-heading" id="dayDetailTitle">1월 6일 (수)</span>
+              <span class="section-right-text num" id="dayDetailSum"></span>
+            </div>
+            <div class="grouped-list" id="dayDetailList"></div>
+          </div>
         </div>
-        <div class="grouped-list" id="expenseList"></div>
+
+        <!-- List View -->
+        <div class="list-view-wrap" id="listViewWrap">
+          <div class="segmented" role="tablist" aria-label="카테고리 필터">
+            <div class="segmented-thumb" id="segThumb" aria-hidden="true"></div>
+            <button class="seg-btn active" role="tab" aria-selected="true" data-filter="all">전체</button>
+            <button class="seg-btn" role="tab" aria-selected="false" data-filter="ca">캐나다</button>
+            <button class="seg-btn" role="tab" aria-selected="false" data-filter="kr">한국송금</button>
+            <button class="seg-btn" role="tab" aria-selected="false" data-filter="life">생활·카드</button>
+          </div>
+
+          <div class="section-row">
+            <span class="section-heading" id="listCountLabel">지출 · 0건</span>
+            <button class="section-right-btn" id="resetMonthCheckBtn" type="button">체크 초기화</button>
+          </div>
+          <div class="grouped-list" id="expenseList"></div>
+        </div>
       </div>
     </section>
 
@@ -1575,6 +1810,8 @@ const ACCOUNT_DEFS = [
 let state = {
   month: clampMonth(new Date()),
   tab: 'assets',
+  monthViewMode: 'calendar', // 'calendar' (default) | 'list'
+  selectedDay: null,
   filter: 'all',
   theme: 'auto',
   fxRate: DEFAULT_FX,
@@ -1613,6 +1850,7 @@ function loadState() {
       if (!state.checked) state.checked = {};
       if (!state.monthOverrides) state.monthOverrides = {};
       if (!['assets', 'month', 'roadmap'].includes(state.tab)) state.tab = 'assets';
+      if (!['calendar', 'list'].includes(state.monthViewMode)) state.monthViewMode = 'calendar';
     }
   } catch (e) {}
 }
@@ -1631,7 +1869,35 @@ function fmtCADShort(v) {
   const s = v < 0 ? '-' : '';
   return s + '$' + Math.round(Math.abs(v || 0)).toLocaleString('en-CA');
 }
+function fmtCalAmt(v) { return Math.round(Math.abs(v || 0)).toLocaleString('en-CA'); }
 function fmtKRW(v) { return '₩' + Math.round(v || 0).toLocaleString('ko-KR'); }
+
+function buildMonthIncomeEvents(m) {
+  const pays = getBiweeklyDatesInMonth(PAYDAY_ANCHOR, m);
+  const perPay = m < state.promoMonth ? Number(state.payPre) : Number(state.payPost);
+  const out = [];
+  pays.forEach((dt, idx) => {
+    const isThird = idx === 2;
+    const isLastDec = (m === 12 && idx === 1);
+    const amt = perPay + (isLastDec ? 34 : 0);
+    let sub = m < state.promoMonth ? '진급 전 급여' : '진급 급여';
+    if (isThird) sub = '3회 급여 보너스 달 ★';
+    if (isLastDec) sub = '급여 + EI 상한 +$34';
+    if (m === 6 && dt.getDate() === 25) sub = '6/22 수수료 0% → 첫 일시상환 목표!';
+    if (m === 9 && dt.getDate() === 17) sub = '광주은행 대출 100% 완납 목표!';
+    if (m === 10 && dt.getDate() === 15) sub = '차량 다운페이($766) + FHSA 시작';
+    out.push({
+      day: dt.getDate(),
+      title: `급여 #${idx + 1}`,
+      sub,
+      amount: Number(amt.toFixed(2))
+    });
+  });
+  if (m === 4) {
+    out.push({ day: 9, title: '2026 세금환급 (예상)', sub: 'FHSA · OT 환급분 파킹', amount: 1050 });
+  }
+  return out;
+}
 
 function getBiweeklyDatesInMonth(anchorDate, m) {
   const start = new Date(2027, m - 1, 1);
@@ -2030,13 +2296,168 @@ function renderMonth() {
     });
   }
 
+  // Sync View Switcher (캘린더 | 목록)
+  const isCal = state.monthViewMode === 'calendar';
+  document.getElementById('viewModeThumb').style.transform = `translateX(${isCal ? 0 : 100}%)`;
+  document.querySelectorAll('[data-mode]').forEach(b => {
+    const active = b.dataset.mode === state.monthViewMode;
+    b.classList.toggle('active', active);
+    b.setAttribute('aria-selected', String(active));
+  });
+  document.getElementById('calendarViewWrap').classList.toggle('active', isCal);
+  document.getElementById('listViewWrap').classList.toggle('active', !isCal);
+
+  // Render Toss × Apple Monthly Calendar + Selected Day Detail
+  renderCalendarSection(m, items);
+
+  // Sync Category Filter (List View)
   const filterIdx = ['all', 'ca', 'kr', 'life'].indexOf(state.filter);
   document.getElementById('segThumb').style.transform = `translateX(${Math.max(0, filterIdx) * 100}%)`;
-  document.querySelectorAll('.seg-btn').forEach(b => {
+  document.querySelectorAll('[data-filter]').forEach(b => {
     const active = b.dataset.filter === state.filter;
     b.classList.toggle('active', active);
     b.setAttribute('aria-selected', String(active));
   });
+}
+
+function renderCalendarSection(m, items) {
+  const incomes = buildMonthIncomeEvents(m);
+  const daysInMonth = new Date(2027, m, 0).getDate();
+  const firstDow = new Date(2027, m - 1, 1).getDay(); // 0=Sun..6=Sat
+  const today = new Date();
+  const todayDay = (today.getFullYear() === 2027 && today.getMonth() + 1 === m) ? today.getDate() : -1;
+
+  // Group events by day
+  const expByDay = {};
+  const incByDay = {};
+  items.forEach(it => { (expByDay[it.day] ||= []).push(it); });
+  incomes.forEach(ev => { (incByDay[ev.day] ||= []).push(ev); });
+
+  // Pick a smart default selectedDay if none or out of range
+  if (!state.selectedDay || state.selectedDay < 1 || state.selectedDay > daysInMonth) {
+    const eventDays = Array.from(new Set([...Object.keys(expByDay), ...Object.keys(incByDay)].map(Number))).sort((a, b) => a - b);
+    const upcoming = eventDays.find(d => d >= Math.max(1, todayDay) && ((expByDay[d] || []).some(x => x.amount > 0) || (incByDay[d] || []).length > 0));
+    state.selectedDay = upcoming || eventDays[0] || 1;
+  }
+
+  let html = '';
+  for (let i = 0; i < firstDow; i++) html += '<div class="cal-cell empty" aria-hidden="true"></div>';
+
+  for (let d = 1; d <= daysInMonth; d++) {
+    const dow = (firstDow + d - 1) % 7;
+    const dayExps = (expByDay[d] || []).filter(x => x.amount > 0);
+    const dayIncs = incByDay[d] || [];
+    const expSum = dayExps.reduce((s, x) => s + x.amount, 0);
+    const incSum = dayIncs.reduce((s, x) => s + x.amount, 0);
+    const allDone = dayExps.length > 0 && dayExps.every(isItemDone);
+    const hasWarn = dayExps.some(x => x.pillClass === 'pill-warn');
+
+    const cls = [
+      'cal-cell',
+      dow === 0 ? 'sun' : (dow === 6 ? 'sat' : ''),
+      d === todayDay ? 'today' : '',
+      d === state.selectedDay ? 'selected' : ''
+    ].filter(Boolean).join(' ');
+
+    html += `
+      <button class="${cls}" type="button" data-cal-day="${d}" aria-label="${m}월 ${d}일">
+        <span class="cal-day-num num">${d}</span>
+        <span class="cal-amts">
+          ${incSum > 0 ? `<span class="cal-inc">+${fmtCalAmt(incSum)}</span>` : ''}
+          ${expSum > 0 ? `<span class="cal-exp ${allDone ? 'all-done' : (hasWarn ? 'warn' : '')}">-${fmtCalAmt(expSum)}</span>` : ''}
+        </span>
+      </button>
+    `;
+  }
+
+  const gridEl = document.getElementById('calGrid');
+  gridEl.innerHTML = html;
+  gridEl.querySelectorAll('[data-cal-day]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.selectedDay = Number(btn.dataset.calDay);
+      if (navigator.vibrate) navigator.vibrate(6);
+      renderCalendarSection(m, items);
+    });
+  });
+
+  // Render Selected Day Detail Card
+  const selD = state.selectedDay;
+  const dowNames = ['일', '월', '화', '수', '목', '금', '토'];
+  const selDow = dowNames[new Date(2027, m - 1, selD).getDay()];
+  document.getElementById('dayDetailTitle').textContent = `${m}월 ${selD}일 (${selDow})`;
+
+  const selIncs = incByDay[selD] || [];
+  const selExps = expByDay[selD] || [];
+  const netDay = selIncs.reduce((s, x) => s + x.amount, 0) - selExps.reduce((s, x) => s + x.amount, 0);
+  const sumEl = document.getElementById('dayDetailSum');
+  if (!selIncs.length && !selExps.length) {
+    sumEl.textContent = '';
+  } else {
+    sumEl.textContent = `${netDay >= 0 ? '+' : ''}${fmtCAD(netDay)}`;
+    sumEl.style.color = netDay >= 0 ? 'var(--green)' : 'var(--text-2)';
+  }
+
+  const detailEl = document.getElementById('dayDetailList');
+  if (!selIncs.length && !selExps.length) {
+    detailEl.innerHTML = '<div class="empty-state" style="padding:20px 16px">예정된 입출금이 없는 날이에요</div>';
+  } else {
+    const incRows = selIncs.map(ev => `
+      <div class="income-row">
+        <span class="income-dot-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+        </span>
+        <span class="row-main">
+          <span class="row-title-line">
+            <span class="row-title">${ev.title}</span>
+            <span class="pill-tag pill-free">입금</span>
+          </span>
+          <span class="row-meta">${ev.sub}</span>
+        </span>
+        <span class="row-right">
+          <span class="row-amount green num">+${fmtCAD(ev.amount)}</span>
+        </span>
+      </div>
+    `).join('');
+
+    const expRows = selExps.map(item => {
+      const done = isItemDone(item);
+      const pillHtml = item.pill ? `<span class="pill-tag ${item.pillClass}">${item.pill}</span>` : '';
+      const subHtml = item.sub ? item.sub : (done ? '납부 완료' : '탭하여 완료 체크');
+      const rightSubHtml = item.krw ? `<span class="row-sub num">${fmtKRW(item.krw)}</span>` : '';
+      return `
+        <button class="expense-row ${done ? 'done' : ''}" type="button" data-day-key="${item.key}" aria-pressed="${done}">
+          <span class="check-btn" aria-hidden="true">
+            <svg class="check-svg" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+          </span>
+          <span class="row-main">
+            <span class="row-title-line">
+              <span class="row-title">${item.title}</span>
+              ${pillHtml}
+            </span>
+            <span class="row-meta">${subHtml}</span>
+          </span>
+          <span class="row-right">
+            <span class="row-right-col">
+              <span class="row-amount num">${fmtCAD(item.amount)}</span>
+              ${rightSubHtml}
+            </span>
+          </span>
+        </button>
+      `;
+    }).join('');
+
+    detailEl.innerHTML = incRows + expRows;
+    detailEl.querySelectorAll('[data-day-key]').forEach(row => {
+      row.addEventListener('click', () => {
+        const key = row.dataset.dayKey;
+        const item = selExps.find(x => x.key === key);
+        state.checked[key] = !isItemDone(item);
+        saveState();
+        if (navigator.vibrate) navigator.vibrate(8);
+        renderMonth();
+      });
+    });
+  }
 }
 
 // ─── Render TAB 3: Roadmap (Live Asset Linked!) ───
@@ -2506,6 +2927,7 @@ function changeMonth(delta) {
   const next = state.month + delta;
   if (next < 1 || next > 12) return;
   state.month = next;
+  state.selectedDay = null;
   saveState();
   const stage = document.getElementById('monthStage');
   stage.classList.remove('slide-next', 'slide-prev');
@@ -2530,7 +2952,15 @@ document.getElementById('goMonthQuickBtn').addEventListener('click', () => { swi
 document.getElementById('prevMonthBtn').addEventListener('click', () => changeMonth(-1));
 document.getElementById('nextMonthBtn').addEventListener('click', () => changeMonth(1));
 
-document.querySelectorAll('.seg-btn').forEach(btn => {
+document.querySelectorAll('[data-mode]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    state.monthViewMode = btn.dataset.mode;
+    saveState();
+    renderMonth();
+  });
+});
+
+document.querySelectorAll('[data-filter]').forEach(btn => {
   btn.addEventListener('click', () => {
     state.filter = btn.dataset.filter;
     saveState();
