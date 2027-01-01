@@ -1300,6 +1300,9 @@ body.sheet-open .app-shell {
         <h1 class="top-title" id="pageTitle">내 자산</h1>
       </div>
       <div class="top-actions">
+        <button class="icon-btn" id="toggleIncomeBtn" aria-label="수입 숨기기·보기 전환" title="수입 숨김/보기">
+          <svg id="incomeEyeIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+        </button>
         <button class="icon-btn primary-tint" id="openSettingsBtn" aria-label="급여, 카드, 환율 및 AI 설정 열기" title="설정">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>
         </button>
@@ -1451,7 +1454,7 @@ body.sheet-open .app-shell {
             </div>
             <div class="cal-grid" id="calGrid"></div>
             <div class="cal-legend">
-              <span class="cal-legend-item"><span class="cal-legend-dot" style="background:var(--green)"></span>수입(급여)</span>
+              <span class="cal-legend-item" id="calLegendIncome"><span class="cal-legend-dot" style="background:var(--green)"></span>수입(급여)</span>
               <span class="cal-legend-item"><span class="cal-legend-dot" style="background:var(--text-2)"></span>지출</span>
               <span class="cal-legend-item"><span class="cal-legend-dot" style="background:var(--orange)"></span>3회차·이사</span>
             </div>
@@ -1812,6 +1815,7 @@ let state = {
   tab: 'assets',
   monthViewMode: 'calendar', // 'calendar' (default) | 'list'
   selectedDay: null,
+  hideIncome: true,          // Always hidden by default on open for privacy
   filter: 'all',
   theme: 'auto',
   fxRate: DEFAULT_FX,
@@ -1841,6 +1845,7 @@ function loadState() {
       state = {
         ...state,
         ...saved,
+        hideIncome: true, // Always start hidden by default when opening app
         assets: { ...DEFAULT_ASSETS, ...(saved.assets || {}) }
       };
       if (!state.month || state.month < 1 || state.month > 12) state.month = 1;
@@ -1853,6 +1858,18 @@ function loadState() {
       if (!['calendar', 'list'].includes(state.monthViewMode)) state.monthViewMode = 'calendar';
     }
   } catch (e) {}
+}
+
+function updateIncomeEyeUI() {
+  const btn = document.getElementById('toggleIncomeBtn');
+  const icon = document.getElementById('incomeEyeIcon');
+  if (!btn || !icon) return;
+  const hidden = state.hideIncome;
+  btn.classList.toggle('primary-tint', !hidden);
+  btn.setAttribute('aria-pressed', String(!hidden));
+  icon.innerHTML = hidden
+    ? '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>'
+    : '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>';
 }
 
 function saveState() {
@@ -2099,8 +2116,13 @@ function renderAssets() {
 
   document.getElementById('homeCashVal').textContent = fmtCADShort(cash);
   document.getElementById('homeSaveLabel').textContent = `${m}월 저축`;
-  document.getElementById('homeSaveVal').textContent = (save >= 0 ? '+' : '') + fmtCADShort(save);
-  document.getElementById('homeSaveVal').className = `metric-val num ${save >= 0 ? 'green' : ''}`;
+  if (state.hideIncome) {
+    document.getElementById('homeSaveVal').textContent = '••••';
+    document.getElementById('homeSaveVal').className = 'metric-val muted num';
+  } else {
+    document.getElementById('homeSaveVal').textContent = (save >= 0 ? '+' : '') + fmtCADShort(save);
+    document.getElementById('homeSaveVal').className = `metric-val num ${save >= 0 ? 'green' : ''}`;
+  }
   document.getElementById('homeSpendLabel').textContent = `${m}월 지출`;
   document.getElementById('homeSpendVal').textContent = fmtCADShort(spend);
 
@@ -2181,15 +2203,25 @@ function renderMonth() {
   const pct = items.length ? Math.round((paidItems.length / items.length) * 100) : 0;
 
   const heroEl = document.getElementById('heroSurplus');
-  heroEl.textContent = (surplus >= 0 ? '+' : '') + fmtCAD(surplus);
-  heroEl.className = `hero-amount num ${surplus >= 0 ? 'positive' : 'negative'}`;
-  document.getElementById('heroCaption').textContent = surplus >= 0 ? `${m}월 예상 저축 · 상환 여력` : `${m}월 예상 부족액`;
-  document.getElementById('heroSubline').textContent = `수입 ${fmtCAD(income)} − 지출 ${fmtCAD(scheduled)}`;
+  if (state.hideIncome) {
+    heroEl.textContent = fmtCAD(scheduled);
+    heroEl.className = 'hero-amount num';
+    document.getElementById('heroCaption').textContent = `${m}월 예정 지출`;
+    document.getElementById('heroSubline').textContent = '수입 숨김 중 · 상단 눈 아이콘으로 보기';
+    document.getElementById('kpiIncome').textContent = '••••';
+    document.getElementById('kpiIncome').className = 'metric-val muted num';
+  } else {
+    heroEl.textContent = (surplus >= 0 ? '+' : '') + fmtCAD(surplus);
+    heroEl.className = `hero-amount num ${surplus >= 0 ? 'positive' : 'negative'}`;
+    document.getElementById('heroCaption').textContent = surplus >= 0 ? `${m}월 예상 저축 · 상환 여력` : `${m}월 예상 부족액`;
+    document.getElementById('heroSubline').textContent = `수입 ${fmtCAD(income)} − 지출 ${fmtCAD(scheduled)}`;
+    document.getElementById('kpiIncome').textContent = fmtCADShort(income);
+    document.getElementById('kpiIncome').className = 'metric-val blue num';
+  }
 
   document.getElementById('paidProgressText').textContent = `납부 체크 ${paidItems.length} / ${items.length}건`;
   document.getElementById('paidProgressPct').textContent = `${pct}%`;
   document.getElementById('paidProgressBar').style.width = `${pct}%`;
-  document.getElementById('kpiIncome').textContent = fmtCADShort(income);
   document.getElementById('kpiPaid').textContent = fmtCADShort(paidSum);
   document.getElementById('kpiLeft').textContent = fmtCADShort(leftSum);
 
@@ -2321,7 +2353,9 @@ function renderMonth() {
 }
 
 function renderCalendarSection(m, items) {
-  const incomes = buildMonthIncomeEvents(m);
+  const incomes = state.hideIncome ? [] : buildMonthIncomeEvents(m);
+  const incLegend = document.getElementById('calLegendIncome');
+  if (incLegend) incLegend.style.display = state.hideIncome ? 'none' : 'inline-flex';
   const daysInMonth = new Date(2027, m, 0).getDate();
   const firstDow = new Date(2027, m - 1, 1).getDay(); // 0=Sun..6=Sat
   const today = new Date();
@@ -2537,7 +2571,10 @@ function renderRoadmap() {
         </span>
         <span class="rm-right">
           <span>
-            <span class="rm-surplus num">${surp >= 0 ? '+' : ''}${fmtCADShort(surp)}</span>
+            ${state.hideIncome
+              ? `<span class="rm-surplus num" style="color:var(--text-2)">-${fmtCADShort(exp)}</span>`
+              : `<span class="rm-surplus num">${surp >= 0 ? '+' : ''}${fmtCADShort(surp)}</span>`
+            }
             <span class="rm-loan num">${loan > 0 ? `대출 ${Math.round(loan / 10000)}만` : (meta.fhsaPlan > 0 ? `FHSA +$${meta.fhsaPlan.toLocaleString()}` : '무부채')}</span>
           </span>
           <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
@@ -2599,9 +2636,9 @@ function openSettingsSheet(focusAi = false) {
   document.getElementById('promoMonthSelect').value = String(state.promoMonth);
   document.getElementById('payPreInput').value = state.payPre;
   document.getElementById('payPostInput').value = state.payPost;
-  document.getElementById('incomeDefaultHint').textContent = `자동 계산: ${fmtCAD(defInc)}`;
+  document.getElementById('incomeDefaultHint').textContent = state.hideIncome ? '자동 계산 (수입 숨김 중)' : `자동 계산: ${fmtCAD(defInc)}`;
   document.getElementById('incomeInput').value = ov.income !== undefined ? ov.income : '';
-  document.getElementById('incomeInput').placeholder = defInc.toFixed(2);
+  document.getElementById('incomeInput').placeholder = state.hideIncome ? '••••' : defInc.toFixed(2);
   document.getElementById('amexInput').value = ov.amex || '';
   document.getElementById('tdInput').value = ov.td || '';
   document.getElementById('extraInput').value = ov.extra || '';
@@ -2633,8 +2670,8 @@ function syncSettingsInputs() {
   if (postVal && postVal > 0) state.payPost = Number(postVal.toFixed(2));
 
   const defInc = getDefaultIncome(m);
-  document.getElementById('incomeDefaultHint').textContent = `자동 계산: ${fmtCAD(defInc)}`;
-  document.getElementById('incomeInput').placeholder = defInc.toFixed(2);
+  document.getElementById('incomeDefaultHint').textContent = state.hideIncome ? '자동 계산 (수입 숨김 중)' : `자동 계산: ${fmtCAD(defInc)}`;
+  document.getElementById('incomeInput').placeholder = state.hideIncome ? '••••' : defInc.toFixed(2);
 
   const incRaw = document.getElementById('incomeInput').value.trim();
   state.monthOverrides[m] = {
@@ -2938,6 +2975,7 @@ function changeMonth(delta) {
 
 function renderAll() {
   updateFXHeader();
+  updateIncomeEyeUI();
   renderAssets();
   renderMonth();
   renderRoadmap();
@@ -2973,6 +3011,13 @@ document.getElementById('themeBtn').addEventListener('click', () => {
   state.theme = cur === 'dark' ? 'light' : 'dark';
   saveState();
   applyTheme();
+});
+
+document.getElementById('toggleIncomeBtn').addEventListener('click', () => {
+  state.hideIncome = !state.hideIncome;
+  renderAll();
+  if (navigator.vibrate) navigator.vibrate(8);
+  showToast(state.hideIncome ? '수입 숨김' : '수입 표시됨');
 });
 
 document.getElementById('openSettingsBtn').addEventListener('click', () => openSettingsSheet(false));
