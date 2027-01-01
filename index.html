@@ -2363,8 +2363,8 @@ function renderCalendarSection(m, items) {
       <button class="${cls}" type="button" data-cal-day="${d}" aria-label="${m}월 ${d}일">
         <span class="cal-day-num num">${d}</span>
         <span class="cal-amts">
-          ${incSum > 0 ? `<span class="cal-inc">+${fmtCalAmt(incSum)}</span>` : ''}
-          ${expSum > 0 ? `<span class="cal-exp ${allDone ? 'all-done' : (hasWarn ? 'warn' : '')}">-${fmtCalAmt(expSum)}</span>` : ''}
+          ${incSum > 0 ? `<span class="cal-inc">+$${fmtCalAmt(incSum)}</span>` : ''}
+          ${expSum > 0 ? `<span class="cal-exp ${allDone ? 'all-done' : (hasWarn ? 'warn' : '')}">-$${fmtCalAmt(expSum)}</span>` : ''}
         </span>
       </button>
     `;
