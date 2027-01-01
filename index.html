@@ -1656,7 +1656,7 @@ body.sheet-open .app-shell {
         <small>비워두면 폰 내부 무료 OCR 작동</small>
       </label>
       <div class="form-input-wrap">
-        <input type="password" id="geminiKeyInput" class="wide-input" placeholder="AIza... (선택)" autocomplete="off">
+        <input type="password" id="geminiKeyInput" class="wide-input" placeholder="AQ.... (선택)" autocomplete="off">
       </div>
     </div>
   </div>
@@ -2740,7 +2740,7 @@ function compressImageToBase64(file, maxDim = 1280) {
 }
 
 async function scanWithGemini(base64, apiKey) {
-  const models = ['gemini-2.5-flash-lite', 'gemini-3.5-flash-lite', 'gemini-2.5-flash'];
+  const models = ['gemini-2.5-flash-lite', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-2.5-flash'];
   const prompt = `Extract financial account balances visible in this mobile app screenshot.
 Return ONLY a valid JSON object with these exact keys (use numeric value if clearly shown, or null if NOT present in this screenshot):
 {
