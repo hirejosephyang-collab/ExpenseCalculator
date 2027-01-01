@@ -8,8 +8,8 @@
 <meta name="apple-mobile-web-app-title" content="2027 재정">
 <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
-<meta name="description" content="2027년 개인 고정비·급여일·한국 송금·대출 완납 및 FHSA 로드맵 트래커">
-<title>2027 재정 · 고정비 계산기</title>
+<meta name="description" content="2027년 개인 자산·고정비·한국 송금·캡처 자동 인식 및 대출 완납 로드맵 트래커">
+<title>2027 재정 · 내 자산 & 고정비</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230071e3'/%3E%3Cpath d='M18 40l10-10 7 7 11-13M38 24h8v8' stroke='%23fff' stroke-width='4.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
@@ -18,10 +18,7 @@
    Apple Human Interface Guidelines × ui-ux-pro-max Design System
    ═══════════════════════════════════════════════════════════════ */
 :root {
-  /* Typography */
   --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
-
-  /* 4/8pt Spacing Rhythm */
   --sp-1: 4px;
   --sp-2: 8px;
   --sp-3: 12px;
@@ -29,8 +26,6 @@
   --sp-5: 20px;
   --sp-6: 24px;
   --sp-8: 32px;
-
-  /* Apple Radii */
   --r-sm: 10px;
   --r-md: 14px;
   --r-lg: 18px;
@@ -40,37 +35,33 @@
   /* Apple Spring & Motion Curves */
   --ease-ios: cubic-bezier(0.32, 0.72, 0, 1);
   --ease-spring: cubic-bezier(0.22, 1.24, 0.36, 1);
-  --ease-out: cubic-bezier(0.2, 0.9, 0.3, 1);
-  --t-press: 100ms;
+  --t-press: 95ms;
   --t-fast: 180ms;
   --t-sheet-in: 360ms;
-  --t-sheet-out: 240ms;
-  --t-view: 280ms;
+  --t-sheet-out: 230ms;
+  --t-view: 260ms;
 
-  /* Safe areas */
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
-  --tabbar-h: 64px;
+  --tabbar-h: 62px;
 }
 
-/* Light Mode — Apple System Grouped Palette (WCAG AA 4.5:1+ verified) */
+/* Light Mode — Apple System Grouped Palette (WCAG AA 4.5:1+) */
 :root, [data-theme="light"] {
   --bg: #f2f2f7;
   --surface: #ffffff;
   --surface-elevated: #ffffff;
-  --surface-subtle: #f5f5f7;
   --fill-primary: rgba(120, 120, 128, 0.12);
   --fill-secondary: rgba(120, 120, 128, 0.08);
   --fill-pressed: rgba(0, 0, 0, 0.055);
   --separator: rgba(60, 60, 67, 0.12);
   --separator-strong: rgba(60, 60, 67, 0.18);
-  --glass: rgba(242, 242, 247, 0.78);
-  --glass-card: rgba(255, 255, 255, 0.84);
+  --glass: rgba(242, 242, 247, 0.8);
   --scrim: rgba(0, 0, 0, 0.36);
 
   --text-1: #1d1d1f;
-  --text-2: #515154;   /* >= 7.5:1 on white */
-  --text-3: #636366;   /* >= 5.7:1 on white */
+  --text-2: #515154;
+  --text-3: #636366;
 
   --blue: #0071e3;
   --blue-soft: rgba(0, 113, 227, 0.11);
@@ -84,28 +75,26 @@
   --teal-soft: rgba(11, 122, 140, 0.11);
 
   --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.04), 0 4px 16px rgba(0, 0, 0, 0.035);
-  --shadow-float: 0 8px 32px rgba(0, 0, 0, 0.12), 0 1px 3px rgba(0, 0, 0, 0.06);
+  --shadow-float: 0 10px 32px rgba(0, 0, 0, 0.14), 0 1px 3px rgba(0, 0, 0, 0.06);
   --shadow-pill: 0 1px 4px rgba(0, 0, 0, 0.12), 0 0.5px 1px rgba(0, 0, 0, 0.08);
 }
 
-/* Dark Mode — Apple True OLED Palette (WCAG AA 4.5:1+ verified) */
+/* Dark Mode — Apple OLED Palette (WCAG AA 4.5:1+) */
 [data-theme="dark"] {
   --bg: #000000;
   --surface: #1c1c1e;
   --surface-elevated: #2c2c2e;
-  --surface-subtle: #141416;
   --fill-primary: rgba(120, 120, 128, 0.28);
   --fill-secondary: rgba(120, 120, 128, 0.18);
   --fill-pressed: rgba(255, 255, 255, 0.08);
   --separator: rgba(255, 255, 255, 0.1);
-  --separator-strong: rgba(255, 255, 255, 0.16);
-  --glass: rgba(18, 18, 20, 0.78);
-  --glass-card: rgba(28, 28, 30, 0.86);
-  --scrim: rgba(0, 0, 0, 0.62);
+  --separator-strong: rgba(255, 255, 255, 0.17);
+  --glass: rgba(18, 18, 20, 0.8);
+  --scrim: rgba(0, 0, 0, 0.64);
 
   --text-1: #f5f5f7;
-  --text-2: #b0b0b5;   /* >= 8.2:1 on #1c1c1e */
-  --text-3: #98989d;   /* >= 6.1:1 on #1c1c1e */
+  --text-2: #b0b0b5;
+  --text-3: #98989d;
 
   --blue: #0a84ff;
   --blue-soft: rgba(10, 132, 255, 0.18);
@@ -119,7 +108,7 @@
   --teal-soft: rgba(90, 200, 250, 0.16);
 
   --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 4px 18px rgba(0, 0, 0, 0.36);
-  --shadow-float: 0 12px 36px rgba(0, 0, 0, 0.65), 0 0 0 0.5px rgba(255, 255, 255, 0.12);
+  --shadow-float: 0 12px 36px rgba(0, 0, 0, 0.68), 0 0 0 0.5px rgba(255, 255, 255, 0.12);
   --shadow-pill: 0 2px 6px rgba(0, 0, 0, 0.45);
 }
 
@@ -148,7 +137,7 @@ body {
   overflow-x: hidden;
 }
 
-button, input {
+button, input, select {
   font-family: inherit;
   touch-action: manipulation;
 }
@@ -160,7 +149,7 @@ button {
   color: inherit;
 }
 
-button:focus-visible, input:focus-visible {
+button:focus-visible, input:focus-visible, select:focus-visible {
   outline: 2px solid var(--blue);
   outline-offset: 2px;
 }
@@ -170,7 +159,7 @@ button:focus-visible, input:focus-visible {
   letter-spacing: -0.02em;
 }
 
-/* ─── App Shell (iOS Sheet background scale effect) ─── */
+/* ─── App Shell (iOS background scale when sheet opens) ─── */
 .app-shell {
   min-height: 100dvh;
   transition: transform var(--t-sheet-in) var(--ease-ios), border-radius var(--t-sheet-in) var(--ease-ios), opacity var(--t-sheet-in) var(--ease-ios);
@@ -178,10 +167,7 @@ button:focus-visible, input:focus-visible {
   padding-bottom: calc(var(--tabbar-h) + var(--safe-bottom) + 28px);
 }
 
-body.sheet-open {
-  overflow: hidden;
-}
-
+body.sheet-open { overflow: hidden; }
 body.sheet-open .app-shell {
   transform: scale(0.965);
   border-radius: 20px;
@@ -199,7 +185,6 @@ body.sheet-open .app-shell {
   -webkit-backdrop-filter: saturate(180%) blur(22px);
   backdrop-filter: saturate(180%) blur(22px);
   border-bottom: 0.5px solid var(--separator);
-  transition: background 240ms var(--ease-ios);
 }
 
 .top-bar-inner {
@@ -212,17 +197,12 @@ body.sheet-open .app-shell {
   gap: var(--sp-2);
 }
 
-.brand-wrap {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
+.brand-wrap { min-width: 0; }
 
 .top-kicker {
   font-size: 11px;
   font-weight: 600;
   color: var(--text-3);
-  letter-spacing: 0.02em;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -270,129 +250,31 @@ body.sheet-open .app-shell {
   align-items: center;
   justify-content: center;
   box-shadow: var(--shadow-card);
-  transition: transform var(--t-press) var(--ease-ios), background var(--t-fast) var(--ease-ios), opacity var(--t-press) ease;
+  transition: transform var(--t-press) var(--ease-ios), background var(--t-fast) ease;
 }
 
-.icon-btn:active {
-  transform: scale(0.92);
-  background: var(--fill-pressed);
-}
+.icon-btn:active { transform: scale(0.91); background: var(--fill-pressed); }
+.icon-btn.primary-tint { background: var(--blue-soft); border-color: transparent; color: var(--blue); }
 
-.icon-btn.primary-tint {
-  background: var(--blue-soft);
-  border-color: transparent;
-  color: var(--blue);
-}
-
-.icon-btn svg, .btn-pill svg {
+.icon-btn svg {
   width: 20px;
   height: 20px;
   stroke: currentColor;
   fill: none;
-  stroke-width: 1.8;
+  stroke-width: 1.85;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
-/* ─── Main Container ─── */
+/* ─── Container ─── */
 .container {
   max-width: 560px;
   margin: 0 auto;
   padding: var(--sp-4) var(--sp-4) var(--sp-6);
 }
 
-/* ─── Month Navigator Bar ─── */
-.month-nav {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  background: var(--surface);
-  border-radius: var(--r-lg);
-  padding: 6px;
-  margin-bottom: var(--sp-4);
-  box-shadow: var(--shadow-card);
-  border: 0.5px solid var(--separator);
-}
-
-.month-nav-btn {
-  width: 44px;
-  height: 44px;
-  border-radius: 13px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--blue);
-  transition: transform var(--t-press) var(--ease-ios), background var(--t-fast) ease, opacity var(--t-fast) ease;
-}
-
-.month-nav-btn:hover:not(:disabled) {
-  background: var(--fill-secondary);
-}
-
-.month-nav-btn:active:not(:disabled) {
-  transform: scale(0.9);
-  background: var(--fill-primary);
-}
-
-.month-nav-btn:disabled {
-  color: var(--text-3);
-  opacity: 0.35;
-  cursor: not-allowed;
-}
-
-.month-nav-btn svg {
-  width: 20px;
-  height: 20px;
-  stroke: currentColor;
-  fill: none;
-  stroke-width: 2.2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.month-center {
-  text-align: center;
-  flex: 1;
-  min-width: 0;
-  padding: 0 var(--sp-2);
-}
-
-.month-label {
-  font-size: 18px;
-  font-weight: 700;
-  letter-spacing: -0.025em;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-}
-
-.month-tag {
-  font-size: 11px;
-  font-weight: 600;
-  padding: 2px 8px;
-  border-radius: var(--r-pill);
-  background: var(--blue-soft);
-  color: var(--blue);
-}
-
-.month-tag.warn { background: var(--orange-soft); color: var(--orange); }
-.month-tag.done { background: var(--green-soft); color: var(--green); }
-
-.month-sub {
-  font-size: 12px;
-  color: var(--text-3);
-  margin-top: 2px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-/* ─── View & Directional Animations ─── */
-.view-panel {
-  display: none;
-}
-
+/* ─── Views & Motion ─── */
+.view-panel { display: none; }
 .view-panel.active {
   display: block;
   animation: viewIn var(--t-view) var(--ease-ios) both;
@@ -403,13 +285,8 @@ body.sheet-open .app-shell {
   to { opacity: 1; transform: translateY(0); }
 }
 
-.month-stage.slide-next {
-  animation: slideNext 240ms var(--ease-ios) both;
-}
-
-.month-stage.slide-prev {
-  animation: slidePrev 240ms var(--ease-ios) both;
-}
+.month-stage.slide-next { animation: slideNext 230ms var(--ease-ios) both; }
+.month-stage.slide-prev { animation: slidePrev 230ms var(--ease-ios) both; }
 
 @keyframes slideNext {
   from { opacity: 0.35; transform: translateX(14px); }
@@ -421,7 +298,7 @@ body.sheet-open .app-shell {
   to { opacity: 1; transform: translateX(0); }
 }
 
-/* ─── Hero Summary Card (Apple Wallet Aesthetic) ─── */
+/* ─── Hero Card (Fintech Banking Summary) ─── */
 .hero-card {
   background: var(--surface);
   border-radius: var(--r-xl);
@@ -447,7 +324,7 @@ body.sheet-open .app-shell {
 }
 
 .hero-amount {
-  font-size: clamp(2rem, 8vw, 2.45rem);
+  font-size: clamp(2rem, 8.2vw, 2.5rem);
   font-weight: 700;
   letter-spacing: -0.04em;
   line-height: 1.08;
@@ -458,7 +335,7 @@ body.sheet-open .app-shell {
 .hero-amount.negative { color: var(--red); }
 
 .hero-subline {
-  font-size: 12px;
+  font-size: 12.5px;
   color: var(--text-3);
   margin-top: 6px;
 }
@@ -466,7 +343,7 @@ body.sheet-open .app-shell {
 .edit-trigger {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   height: 36px;
   padding: 0 12px;
   border-radius: var(--r-pill);
@@ -475,57 +352,14 @@ body.sheet-open .app-shell {
   font-size: 13px;
   font-weight: 600;
   flex-shrink: 0;
+  white-space: nowrap;
   transition: transform var(--t-press) var(--ease-ios), background var(--t-fast) ease;
 }
 
-.edit-trigger:active {
-  transform: scale(0.94);
-  background: var(--fill-primary);
-}
+.edit-trigger:active { transform: scale(0.93); background: var(--fill-primary); }
+.edit-trigger svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
-.edit-trigger svg {
-  width: 15px;
-  height: 15px;
-  stroke: currentColor;
-  fill: none;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-/* Progress bar inside Hero */
-.hero-progress-wrap {
-  margin-bottom: var(--sp-4);
-}
-
-.hero-progress-meta {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 12px;
-  color: var(--text-3);
-  margin-bottom: 6px;
-}
-
-.progress-track {
-  height: 7px;
-  border-radius: var(--r-pill);
-  background: var(--fill-primary);
-  overflow: hidden;
-}
-
-.progress-fill {
-  height: 100%;
-  border-radius: var(--r-pill);
-  background: var(--blue);
-  width: 0%;
-  transition: width 420ms var(--ease-ios);
-}
-
-.progress-fill.green { background: var(--green); }
-.progress-fill.orange { background: var(--orange); }
-
-/* 3-Metric Strip inside Hero */
+/* 3-Metric Strip (현금 · 저축 · 지출) */
 .metric-strip {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -534,65 +368,186 @@ body.sheet-open .app-shell {
   border-top: 0.5px solid var(--separator);
 }
 
-.metric-cell {
-  min-width: 0;
-}
-
-.metric-label {
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--text-3);
-  margin-bottom: 3px;
-}
-
+.metric-cell { min-width: 0; }
+.metric-label { font-size: 11.5px; font-weight: 600; color: var(--text-3); margin-bottom: 3px; }
 .metric-val {
-  font-size: 15px;
+  font-size: 15.5px;
   font-weight: 700;
   color: var(--text-1);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-
-.metric-val.muted { color: var(--text-2); }
 .metric-val.blue { color: var(--blue); }
+.metric-val.green { color: var(--green); }
+.metric-val.muted { color: var(--text-2); }
 
-/* ─── Action Insight Cards (Korea Remittance + Payday/Lease Timing) ─── */
-.insight-stack {
+/* Primary Apple Scan CTA Button */
+.scan-cta {
+  width: 100%;
+  margin-top: var(--sp-4);
+  height: 48px;
+  border-radius: 14px;
+  background: var(--blue);
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 600;
   display: flex;
-  flex-direction: column;
-  gap: var(--sp-3);
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-shadow: 0 4px 14px rgba(0, 113, 227, 0.28);
+  transition: transform var(--t-press) var(--ease-ios), opacity var(--t-press) ease, box-shadow var(--t-fast) ease;
+}
+
+.scan-cta:active {
+  transform: scale(0.97);
+  opacity: 0.9;
+}
+
+.scan-cta svg {
+  width: 19px;
+  height: 19px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Engine Status Pill below CTA */
+.scan-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 10px;
+  font-size: 11.5px;
+  color: var(--text-3);
+}
+
+.scan-meta-link {
+  color: var(--blue);
+  font-weight: 600;
+  font-size: 11.5px;
+  padding: 2px 4px;
+  border-radius: 6px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.scan-meta-link:active { opacity: 0.6; }
+
+/* Progress Bar */
+.hero-progress-wrap { margin-bottom: var(--sp-4); }
+.hero-progress-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--text-3);
+  margin-bottom: 6px;
+}
+.progress-track {
+  height: 7px;
+  border-radius: var(--r-pill);
+  background: var(--fill-primary);
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  border-radius: var(--r-pill);
+  background: var(--blue);
+  width: 0%;
+  transition: width 420ms var(--ease-ios);
+}
+.progress-fill.green { background: var(--green); }
+.progress-fill.orange { background: var(--orange); }
+
+/* ─── Section Header ─── */
+.section-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 0 6px var(--sp-2);
+}
+
+.section-heading {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-3);
+}
+
+.section-right-text {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.section-right-btn {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--blue);
+  padding: 4px 6px;
+  border-radius: 8px;
+  transition: opacity var(--t-press) ease, transform var(--t-press) var(--ease-ios);
+}
+
+.section-right-btn:active { opacity: 0.6; transform: scale(0.96); }
+
+/* ─── Apple Inset Grouped List ─── */
+.grouped-list {
+  background: var(--surface);
+  border-radius: var(--r-xl);
+  box-shadow: var(--shadow-card);
+  border: 0.5px solid var(--separator);
+  overflow: hidden;
   margin-bottom: var(--sp-5);
 }
 
-.insight-card {
-  background: var(--surface);
-  border-radius: var(--r-lg);
-  padding: var(--sp-4);
-  box-shadow: var(--shadow-card);
-  border: 0.5px solid var(--separator);
+/* Account Row (Tab 1: 자산) */
+.account-row {
+  width: 100%;
+  text-align: left;
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: var(--sp-3);
+  padding: 13px var(--sp-4);
+  min-height: 60px;
+  position: relative;
+  transition: background var(--t-press) ease;
 }
 
-.insight-icon {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
+.account-row + .account-row::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 64px;
+  right: 0;
+  height: 0.5px;
+  background: var(--separator);
+}
+
+.account-row:active { background: var(--fill-pressed); }
+
+.acct-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  background: var(--blue-soft);
-  color: var(--blue);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
 }
 
-.insight-icon.warn { background: var(--orange-soft); color: var(--orange); }
-.insight-icon.green { background: var(--green-soft); color: var(--green); }
-.insight-icon.teal { background: var(--teal-soft); color: var(--teal); }
+.acct-icon.blue { background: var(--blue-soft); color: var(--blue); }
+.acct-icon.green { background: var(--green-soft); color: var(--green); }
+.acct-icon.teal { background: var(--teal-soft); color: var(--teal); }
+.acct-icon.orange { background: var(--orange-soft); color: var(--orange); }
+.acct-icon.red { background: var(--red-soft); color: var(--red); }
 
-.insight-icon svg {
+.acct-icon svg {
   width: 19px;
   height: 19px;
   stroke: currentColor;
@@ -602,30 +557,74 @@ body.sheet-open .app-shell {
   stroke-linejoin: round;
 }
 
-.insight-body {
-  flex: 1;
-  min-width: 0;
-}
-
-.insight-head {
+/* ─── Month Navigator Bar (Tab 2) ─── */
+.month-nav {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--sp-2);
-  margin-bottom: 3px;
+  background: var(--surface);
+  border-radius: var(--r-lg);
+  padding: 6px;
+  margin-bottom: var(--sp-4);
+  box-shadow: var(--shadow-card);
+  border: 0.5px solid var(--separator);
 }
 
-.insight-title {
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--text-1);
+.month-nav-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--blue);
+  transition: transform var(--t-press) var(--ease-ios), background var(--t-fast) ease;
 }
 
-.insight-desc {
-  font-size: 12.5px;
-  color: var(--text-2);
-  line-height: 1.45;
+.month-nav-btn:active:not(:disabled) { transform: scale(0.9); background: var(--fill-primary); }
+.month-nav-btn:disabled { color: var(--text-3); opacity: 0.32; cursor: not-allowed; }
+.month-nav-btn svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+
+.month-center { text-align: center; flex: 1; min-width: 0; padding: 0 var(--sp-2); }
+.month-label { font-size: 18px; font-weight: 700; letter-spacing: -0.025em; display: flex; align-items: center; justify-content: center; gap: 7px; }
+.month-tag { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: var(--r-pill); background: var(--blue-soft); color: var(--blue); }
+.month-tag.warn { background: var(--orange-soft); color: var(--orange); }
+.month-tag.done { background: var(--green-soft); color: var(--green); }
+.month-sub { font-size: 12px; color: var(--text-3); margin-top: 2px; }
+
+/* ─── Compact Insights ─── */
+.insight-stack { display: flex; flex-direction: column; gap: var(--sp-2); margin-bottom: var(--sp-4); }
+.insight-card {
+  background: var(--surface);
+  border-radius: var(--r-lg);
+  padding: 13px var(--sp-4);
+  box-shadow: var(--shadow-card);
+  border: 0.5px solid var(--separator);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
 }
+
+.insight-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: var(--blue-soft);
+  color: var(--blue);
+}
+.insight-icon.warn { background: var(--orange-soft); color: var(--orange); }
+.insight-icon.green { background: var(--green-soft); color: var(--green); }
+.insight-icon.teal { background: var(--teal-soft); color: var(--teal); }
+.insight-icon svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+
+.insight-body { flex: 1; min-width: 0; }
+.insight-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); }
+.insight-title { font-size: 14px; font-weight: 700; color: var(--text-1); }
+.insight-desc { font-size: 12px; color: var(--text-2); margin-top: 2px; }
 
 .copy-chip {
   height: 30px;
@@ -639,28 +638,13 @@ body.sheet-open .app-shell {
   align-items: center;
   gap: 4px;
   flex-shrink: 0;
-  transition: transform var(--t-press) var(--ease-ios), background var(--t-fast) ease;
+  transition: transform var(--t-press) var(--ease-ios);
 }
+.copy-chip:active { transform: scale(0.92); }
+.copy-chip.copied { background: var(--green-soft); color: var(--green); }
+.copy-chip svg { width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 2; }
 
-.copy-chip:active {
-  transform: scale(0.93);
-  background: var(--fill-primary);
-}
-
-.copy-chip.copied {
-  background: var(--green-soft);
-  color: var(--green);
-}
-
-.copy-chip svg {
-  width: 13px;
-  height: 13px;
-  stroke: currentColor;
-  fill: none;
-  stroke-width: 2;
-}
-
-/* ─── Apple Segmented Control (Animated Sliding Thumb) ─── */
+/* ─── Apple Segmented Control ─── */
 .segmented {
   position: relative;
   display: grid;
@@ -687,65 +671,20 @@ body.sheet-open .app-shell {
 .seg-btn {
   position: relative;
   z-index: 1;
-  height: 38px;
+  height: 36px;
   font-size: 13px;
   font-weight: 600;
   color: var(--text-2);
   border-radius: 9px;
-  transition: color 180ms ease, transform var(--t-press) var(--ease-ios);
   display: flex;
   align-items: center;
   justify-content: center;
-  white-space: nowrap;
+  transition: color 180ms ease, transform var(--t-press) var(--ease-ios);
 }
+.seg-btn.active { color: var(--text-1); }
+.seg-btn:active { transform: scale(0.96); }
 
-.seg-btn.active {
-  color: var(--text-1);
-}
-
-.seg-btn:active {
-  transform: scale(0.96);
-}
-
-/* ─── Section Header ─── */
-.section-row {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  padding: 0 6px var(--sp-2);
-}
-
-.section-heading {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--text-3);
-  letter-spacing: -0.01em;
-}
-
-.section-right-btn {
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--blue);
-  padding: 4px 6px;
-  border-radius: 8px;
-  transition: opacity var(--t-press) ease, transform var(--t-press) var(--ease-ios);
-}
-
-.section-right-btn:active {
-  opacity: 0.6;
-  transform: scale(0.96);
-}
-
-/* ─── Apple Inset Grouped List ─── */
-.grouped-list {
-  background: var(--surface);
-  border-radius: var(--r-xl);
-  box-shadow: var(--shadow-card);
-  border: 0.5px solid var(--separator);
-  overflow: hidden;
-  margin-bottom: var(--sp-5);
-}
-
+/* ─── Expense Checklist Row ─── */
 .expense-row {
   width: 100%;
   text-align: left;
@@ -762,51 +701,34 @@ body.sheet-open .app-shell {
   content: "";
   position: absolute;
   top: 0;
-  left: 56px;
+  left: 54px;
   right: 0;
   height: 0.5px;
   background: var(--separator);
 }
 
-.expense-row:active {
-  background: var(--fill-pressed);
-}
-
-.expense-row.done {
-  opacity: 0.52;
-}
-
-.expense-row.done .row-title {
-  text-decoration: line-through;
-  text-decoration-color: var(--text-3);
-}
+.expense-row:active { background: var(--fill-pressed); }
+.expense-row.done { opacity: 0.48; }
+.expense-row.done .row-title { text-decoration: line-through; text-decoration-color: var(--text-3); }
 
 .check-btn {
-  width: 26px;
-  height: 26px;
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
   border: 1.8px solid var(--separator-strong);
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  background: transparent;
   transition: background 200ms var(--ease-ios), border-color 200ms var(--ease-ios), transform 260ms var(--ease-spring);
 }
 
-.expense-row.done .check-btn {
-  background: var(--green);
-  border-color: var(--green);
-  transform: scale(1.04);
-}
-
-.expense-row:active .check-btn {
-  transform: scale(0.86);
-}
+.expense-row.done .check-btn { background: var(--green); border-color: var(--green); transform: scale(1.04); }
+.expense-row:active .check-btn { transform: scale(0.86); }
 
 .check-svg {
-  width: 14px;
-  height: 14px;
+  width: 13px;
+  height: 13px;
   stroke: #ffffff;
   fill: none;
   stroke-width: 2.6;
@@ -816,90 +738,49 @@ body.sheet-open .app-shell {
   stroke-dashoffset: 22;
   transition: stroke-dashoffset 240ms var(--ease-ios);
 }
+.expense-row.done .check-svg { stroke-dashoffset: 0; }
 
-.expense-row.done .check-svg {
-  stroke-dashoffset: 0;
-}
-
-.row-main {
-  flex: 1;
-  min-width: 0;
-}
-
-.row-title-line {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-bottom: 3px;
-}
-
-.row-title {
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--text-1);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
+.row-main { flex: 1; min-width: 0; }
+.row-title-line { display: flex; align-items: center; gap: 6px; margin-bottom: 2px; }
+.row-title { font-size: 15px; font-weight: 600; color: var(--text-1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 .pill-tag {
   font-size: 10.5px;
   font-weight: 600;
-  padding: 1.5px 7px;
+  padding: 1px 7px;
   border-radius: var(--r-pill);
   flex-shrink: 0;
-  line-height: 1.45;
+  line-height: 1.5;
 }
-
 .pill-ca { background: var(--blue-soft); color: var(--blue); }
 .pill-kr { background: var(--teal-soft); color: var(--teal); }
 .pill-life { background: var(--fill-secondary); color: var(--text-2); }
 .pill-warn { background: var(--orange-soft); color: var(--orange); }
 .pill-free { background: var(--green-soft); color: var(--green); }
 
-.row-meta {
-  font-size: 12px;
-  color: var(--text-3);
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
-}
+.row-meta { font-size: 12px; color: var(--text-3); display: flex; align-items: center; gap: 5px; }
+.row-right { text-align: right; flex-shrink: 0; display: flex; align-items: center; gap: 8px; }
+.row-right-col { text-align: right; }
+.row-amount { font-size: 15.5px; font-weight: 700; color: var(--text-1); display: block; }
+.row-amount.red { color: var(--red); }
+.row-sub { font-size: 11.5px; color: var(--text-3); display: block; margin-top: 1px; }
 
-.row-right {
-  text-align: right;
+.chevron {
+  width: 15px;
+  height: 15px;
+  stroke: var(--text-3);
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.55;
   flex-shrink: 0;
 }
 
-.row-amount {
-  font-size: 15.5px;
-  font-weight: 700;
-  color: var(--text-1);
-  display: block;
-}
+.empty-state { text-align: center; padding: var(--sp-8) var(--sp-4); color: var(--text-3); font-size: 14px; }
 
-.row-sub {
-  font-size: 11.5px;
-  color: var(--text-3);
-  display: block;
-  margin-top: 2px;
-}
-
-.empty-state {
-  text-align: center;
-  padding: var(--sp-8) var(--sp-4);
-  color: var(--text-3);
-  font-size: 14px;
-}
-
-/* ─── Roadmap View (Tab 2) ─── */
-.goal-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--sp-3);
-  margin-bottom: var(--sp-5);
-}
-
+/* ─── Roadmap View (Tab 3) ─── */
+.goal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-3); margin-bottom: var(--sp-5); }
 .goal-card {
   background: var(--surface);
   border-radius: var(--r-lg);
@@ -911,75 +792,28 @@ body.sheet-open .app-shell {
   justify-content: space-between;
   gap: var(--sp-3);
 }
-
-.goal-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.goal-label {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--text-3);
-}
-
-.goal-badge {
-  font-size: 11px;
-  font-weight: 700;
-  padding: 2px 7px;
-  border-radius: var(--r-pill);
-  background: var(--blue-soft);
-  color: var(--blue);
-}
-
+.goal-top { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+.goal-label { font-size: 12px; font-weight: 600; color: var(--text-3); }
+.goal-badge { font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: var(--r-pill); background: var(--blue-soft); color: var(--blue); }
 .goal-badge.green { background: var(--green-soft); color: var(--green); }
 .goal-badge.orange { background: var(--orange-soft); color: var(--orange); }
+.goal-val { font-size: 20px; font-weight: 700; letter-spacing: -0.03em; color: var(--text-1); }
+.goal-sub { font-size: 11.5px; color: var(--text-3); margin-top: 2px; }
 
-.goal-val {
-  font-size: 20px;
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  color: var(--text-1);
-}
-
-.goal-sub {
-  font-size: 11.5px;
-  color: var(--text-3);
-  margin-top: 2px;
-}
-
-/* Month Timeline rows in Roadmap */
 .roadmap-row {
   width: 100%;
   text-align: left;
   display: flex;
   align-items: center;
   gap: var(--sp-3);
-  padding: 13px var(--sp-4);
-  min-height: 60px;
+  padding: 12px var(--sp-4);
+  min-height: 58px;
   position: relative;
   transition: background var(--t-press) ease;
 }
-
-.roadmap-row + .roadmap-row::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 62px;
-  right: 0;
-  height: 0.5px;
-  background: var(--separator);
-}
-
-.roadmap-row:active {
-  background: var(--fill-pressed);
-}
-
-.roadmap-row.current {
-  background: var(--blue-soft);
-}
-
+.roadmap-row + .roadmap-row::before { content: ""; position: absolute; top: 0; left: 60px; right: 0; height: 0.5px; background: var(--separator); }
+.roadmap-row:active { background: var(--fill-pressed); }
+.roadmap-row.current { background: var(--blue-soft); }
 .rm-month-badge {
   width: 34px;
   height: 34px;
@@ -993,66 +827,15 @@ body.sheet-open .app-shell {
   justify-content: center;
   flex-shrink: 0;
 }
+.roadmap-row.current .rm-month-badge { background: var(--blue); color: #ffffff; }
+.rm-body { flex: 1; min-width: 0; }
+.rm-title { font-size: 14px; font-weight: 600; color: var(--text-1); display: flex; align-items: center; gap: 6px; }
+.rm-sub { font-size: 12px; color: var(--text-3); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rm-right { text-align: right; flex-shrink: 0; display: flex; align-items: center; gap: 8px; }
+.rm-surplus { font-size: 14px; font-weight: 700; color: var(--green); }
+.rm-loan { font-size: 11px; color: var(--text-3); display: block; }
 
-.roadmap-row.current .rm-month-badge {
-  background: var(--blue);
-  color: #ffffff;
-}
-
-.rm-body {
-  flex: 1;
-  min-width: 0;
-}
-
-.rm-title {
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--text-1);
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.rm-sub {
-  font-size: 12px;
-  color: var(--text-3);
-  margin-top: 2px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.rm-right {
-  text-align: right;
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.rm-surplus {
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--green);
-}
-
-.rm-loan {
-  font-size: 11px;
-  color: var(--text-3);
-}
-
-.chevron {
-  width: 15px;
-  height: 15px;
-  stroke: var(--text-3);
-  fill: none;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  opacity: 0.6;
-}
-
-/* ─── Bottom iOS Frosted-Glass Tab Bar ─── */
+/* ─── Bottom iOS 3-Tab Glass Bar ─── */
 .tab-bar {
   position: fixed;
   left: 0;
@@ -1071,9 +854,9 @@ body.sheet-open .app-shell {
   height: var(--tabbar-h);
   margin: 0 auto;
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  padding: 6px var(--sp-4);
-  gap: var(--sp-2);
+  grid-template-columns: repeat(3, 1fr);
+  padding: 6px var(--sp-3);
+  gap: var(--sp-1);
 }
 
 .tab-btn {
@@ -1089,18 +872,11 @@ body.sheet-open .app-shell {
   transition: color 180ms ease, transform var(--t-press) var(--ease-ios), background 180ms ease;
 }
 
-.tab-btn:active {
-  transform: scale(0.93);
-  background: var(--fill-secondary);
-}
-
-.tab-btn.active {
-  color: var(--blue);
-}
-
+.tab-btn:active { transform: scale(0.92); background: var(--fill-secondary); }
+.tab-btn.active { color: var(--blue); }
 .tab-btn svg {
-  width: 23px;
-  height: 23px;
+  width: 22px;
+  height: 22px;
   stroke: currentColor;
   fill: none;
   stroke-width: 1.85;
@@ -1108,12 +884,9 @@ body.sheet-open .app-shell {
   stroke-linejoin: round;
   transition: transform 280ms var(--ease-spring);
 }
+.tab-btn.active svg { transform: scale(1.08); }
 
-.tab-btn.active svg {
-  transform: scale(1.08);
-}
-
-/* ─── iOS Bottom Sheet Modal (Inputs & Live FX) ─── */
+/* ─── iOS Bottom Sheets (Settings, Account Edit, Scan Review) ─── */
 .sheet-backdrop {
   position: fixed;
   inset: 0;
@@ -1123,12 +896,7 @@ body.sheet-open .app-shell {
   pointer-events: none;
   transition: opacity var(--t-sheet-out) ease;
 }
-
-.sheet-backdrop.open {
-  opacity: 1;
-  pointer-events: auto;
-  transition: opacity var(--t-sheet-in) var(--ease-ios);
-}
+.sheet-backdrop.open { opacity: 1; pointer-events: auto; transition: opacity var(--t-sheet-in) var(--ease-ios); }
 
 .sheet {
   position: fixed;
@@ -1148,11 +916,7 @@ body.sheet-open .app-shell {
   transition: transform var(--t-sheet-out) var(--ease-ios);
   will-change: transform;
 }
-
-.sheet.open {
-  transform: translateY(0);
-  transition: transform var(--t-sheet-in) var(--ease-ios);
-}
+.sheet.open { transform: translateY(0); transition: transform var(--t-sheet-in) var(--ease-ios); }
 
 .sheet-grabber {
   width: 38px;
@@ -1168,16 +932,10 @@ body.sheet-open .app-shell {
   justify-content: space-between;
   margin-bottom: var(--sp-4);
 }
-
-.sheet-title {
-  font-size: 18px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-}
-
+.sheet-title { font-size: 18px; font-weight: 700; letter-spacing: -0.02em; }
 .sheet-done-btn {
   height: 36px;
-  padding: 0 14px;
+  padding: 0 15px;
   border-radius: var(--r-pill);
   background: var(--blue);
   color: #ffffff;
@@ -1185,11 +943,7 @@ body.sheet-open .app-shell {
   font-weight: 600;
   transition: transform var(--t-press) var(--ease-ios), opacity var(--t-press) ease;
 }
-
-.sheet-done-btn:active {
-  transform: scale(0.94);
-  opacity: 0.85;
-}
+.sheet-done-btn:active { transform: scale(0.93); opacity: 0.85; }
 
 .form-group {
   background: var(--surface);
@@ -1208,45 +962,17 @@ body.sheet-open .app-shell {
   min-height: 54px;
   position: relative;
 }
+.form-row + .form-row::before { content: ""; position: absolute; top: 0; left: var(--sp-4); right: 0; height: 0.5px; background: var(--separator); }
+.form-row label { font-size: 14.5px; font-weight: 500; color: var(--text-1); flex-shrink: 0; }
+.form-row small { display: block; font-size: 11.5px; color: var(--text-3); font-weight: 400; margin-top: 1px; }
 
-.form-row + .form-row::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: var(--sp-4);
-  right: 0;
-  height: 0.5px;
-  background: var(--separator);
-}
-
-.form-row label {
-  font-size: 14.5px;
-  font-weight: 500;
-  color: var(--text-1);
-  flex-shrink: 0;
-}
-
-.form-row small {
-  display: block;
-  font-size: 11.5px;
-  color: var(--text-3);
-  font-weight: 400;
-}
-
-.form-input-wrap {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex: 1;
-  justify-content: flex-end;
-  min-width: 0;
-}
+.form-input-wrap { display: flex; align-items: center; gap: 6px; flex: 1; justify-content: flex-end; min-width: 0; }
 
 .form-row input, .form-row select {
-  width: 112px;
+  width: 118px;
   max-width: 100%;
   text-align: right;
-  font-size: 16px; /* >= 16px prevents iOS Safari auto-zoom */
+  font-size: 16px;
   font-weight: 600;
   color: var(--blue);
   background: var(--fill-secondary);
@@ -1256,17 +982,10 @@ body.sheet-open .app-shell {
   font-variant-numeric: tabular-nums;
   transition: border-color 160ms ease, background 160ms ease;
 }
-
-.form-row select {
-  text-align-last: right;
-  cursor: pointer;
-}
-
-.form-row input:focus, .form-row select:focus {
-  outline: none;
-  border-color: var(--blue);
-  background: var(--surface);
-}
+.form-row input.wide-input { width: 170px; text-align: left; font-size: 14px; font-weight: 500; }
+.form-row input.detected { border-color: var(--green); background: var(--green-soft); color: var(--green); }
+.form-row select { text-align-last: right; cursor: pointer; }
+.form-row input:focus, .form-row select:focus { outline: none; border-color: var(--blue); background: var(--surface); color: var(--blue); }
 
 .fx-refresh-btn {
   height: 36px;
@@ -1283,25 +1002,41 @@ body.sheet-open .app-shell {
   gap: 5px;
   transition: transform var(--t-press) var(--ease-ios);
 }
+.fx-refresh-btn:active { transform: scale(0.93); }
+.fx-refresh-btn svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2.2; }
+.fx-refresh-btn.spinning svg { animation: spin 700ms linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
 
-.fx-refresh-btn:active {
-  transform: scale(0.93);
+/* Scan Preview Box inside Scan Sheet */
+.scan-status-box {
+  background: var(--surface);
+  border-radius: var(--r-lg);
+  border: 0.5px solid var(--separator);
+  padding: var(--sp-4);
+  margin-bottom: var(--sp-4);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
 }
 
-.fx-refresh-btn svg {
-  width: 14px;
-  height: 14px;
-  stroke: currentColor;
-  fill: none;
-  stroke-width: 2.2;
+.scan-thumb {
+  width: 52px;
+  height: 64px;
+  border-radius: 10px;
+  object-fit: cover;
+  background: var(--fill-secondary);
+  flex-shrink: 0;
+  border: 0.5px solid var(--separator);
 }
 
-.fx-refresh-btn.spinning svg {
-  animation: spin 700ms linear infinite;
-}
-
-@keyframes spin {
-  to { transform: rotate(360deg); }
+.scan-spinner {
+  width: 22px;
+  height: 22px;
+  border: 2.5px solid var(--fill-primary);
+  border-top-color: var(--blue);
+  border-radius: 50%;
+  animation: spin 750ms linear infinite;
+  flex-shrink: 0;
 }
 
 .sheet-footer-actions {
@@ -1319,15 +1054,10 @@ body.sheet-open .app-shell {
   padding: 8px 4px;
   transition: color 150ms ease, transform var(--t-press) var(--ease-ios);
 }
-
-.text-action-btn:active {
-  transform: scale(0.95);
-  color: var(--text-1);
-}
-
+.text-action-btn:active { transform: scale(0.95); color: var(--text-1); }
 .text-action-btn.danger { color: var(--red); }
 
-/* Toast Feedback */
+/* Toast */
 .toast {
   position: fixed;
   left: 50%;
@@ -1346,29 +1076,21 @@ body.sheet-open .app-shell {
   transition: opacity 200ms ease, transform 280ms var(--ease-spring);
   white-space: nowrap;
 }
+.toast.show { opacity: 1; transform: translate(-50%, 0) scale(1); }
 
-.toast.show {
-  opacity: 1;
-  transform: translate(-50%, 0) scale(1);
-}
-
-/* ─── Reduced Motion Support ─── */
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
-
 @media (max-width: 390px) {
   .goal-grid { grid-template-columns: 1fr; }
   .seg-btn { font-size: 12px; }
-  .metric-val { font-size: 14px; }
+  .metric-val { font-size: 14.5px; }
 }
 </style>
 </head>
 <body>
+
+<input type="file" id="screenshotInput" accept="image/*" multiple hidden>
 
 <div class="app-shell" id="appShell">
   <!-- Sticky Apple Glass Header -->
@@ -1379,10 +1101,10 @@ body.sheet-open .app-shell {
           <span class="live-dot" id="fxDot" aria-hidden="true"></span>
           <span id="fxHeaderText">환율 확인 중…</span>
         </div>
-        <h1 class="top-title" id="pageTitle">2027 고정비</h1>
+        <h1 class="top-title" id="pageTitle">내 자산</h1>
       </div>
       <div class="top-actions">
-        <button class="icon-btn primary-tint" id="openSheetBtn" aria-label="수입, 카드 및 환율 설정 열기" title="수입 · 카드 · 환율">
+        <button class="icon-btn primary-tint" id="openSettingsBtn" aria-label="급여, 카드, 환율 및 AI 설정 열기" title="설정">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>
         </button>
         <button class="icon-btn" id="themeBtn" aria-label="라이트·다크 모드 전환" title="테마 전환">
@@ -1393,10 +1115,67 @@ body.sheet-open .app-shell {
   </header>
 
   <main class="container">
-    <!-- ═══════════════ TAB 1: THIS MONTH ═══════════════ -->
-    <section class="view-panel active" id="viewMonth" aria-label="월별 고정비">
+    <!-- ═══════════════ TAB 1: ASSETS / HOME (FINTECH) ═══════════════ -->
+    <section class="view-panel active" id="viewAssets" aria-label="내 자산 현황">
+      <!-- Top Fintech Hero Card -->
+      <div class="hero-card">
+        <div class="hero-top">
+          <div>
+            <div class="hero-caption">총 보유 자산 (현금 + 투자)</div>
+            <div class="hero-amount num" id="totalAssetsVal">$14,929.96</div>
+            <div class="hero-subline" id="netWorthSubline">순자산 -$276 · 대출 ₩1,400만 차감</div>
+          </div>
+          <button class="edit-trigger" id="goMonthQuickBtn" type="button">
+            <span id="quickMonthLabel">1월 지출</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+          </button>
+        </div>
 
-      <!-- Month Navigator -->
+        <!-- Banking 3-Cell Strip: 현금 · 이번 달 저축 · 이번 달 지출 -->
+        <div class="metric-strip">
+          <div class="metric-cell">
+            <div class="metric-label">보유 현금</div>
+            <div class="metric-val num" id="homeCashVal">$1,766</div>
+          </div>
+          <div class="metric-cell">
+            <div class="metric-label" id="homeSaveLabel">1월 저축</div>
+            <div class="metric-val green num" id="homeSaveVal">+$1,541</div>
+          </div>
+          <div class="metric-cell">
+            <div class="metric-label" id="homeSpendLabel">1월 지출</div>
+            <div class="metric-val muted num" id="homeSpendVal">$1,991</div>
+          </div>
+        </div>
+
+        <!-- Screenshot Auto-Update CTA -->
+        <button class="scan-cta" id="scanTriggerBtn" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          캡처로 계좌 자동 업데이트
+        </button>
+
+        <div class="scan-meta-row">
+          <span id="scanEngineBadge">로컬 무료 OCR · 폰 내부 처리</span>
+          <button class="scan-meta-link" id="openAiKeyBtn" type="button">Gemini AI 키 설정</button>
+        </div>
+      </div>
+
+      <!-- Investment & Cash Accounts -->
+      <div class="section-row">
+        <span class="section-heading">현금 · 투자 계좌 (탭하여 수정)</span>
+        <span class="section-right-text num" id="investSubtotal">$13,164 투자</span>
+      </div>
+      <div class="grouped-list" id="assetAccountsList"></div>
+
+      <!-- Debt Account -->
+      <div class="section-row">
+        <span class="section-heading">부채</span>
+        <span class="section-right-text num" id="debtSubtitle">9/17 완납 목표</span>
+      </div>
+      <div class="grouped-list" id="debtAccountsList"></div>
+    </section>
+
+    <!-- ═══════════════ TAB 2: THIS MONTH EXPENSES ═══════════════ -->
+    <section class="view-panel" id="viewMonth" aria-label="월별 고정비">
       <nav class="month-nav" aria-label="월 이동">
         <button class="month-nav-btn" id="prevMonthBtn" aria-label="이전 달">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
@@ -1406,7 +1185,7 @@ body.sheet-open .app-shell {
             <span id="monthTitle">2027년 1월</span>
             <span class="month-tag" id="monthTag">진급 전</span>
           </div>
-          <div class="month-sub" id="monthPaySub">급여 1/8 · 1/22 · 리스 1/6 · 1/20</div>
+          <div class="month-sub" id="monthPaySub">급여(금) 8·22일 · 리스(수) 6·20일</div>
         </div>
         <button class="month-nav-btn" id="nextMonthBtn" aria-label="다음 달">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
@@ -1414,23 +1193,22 @@ body.sheet-open .app-shell {
       </nav>
 
       <div class="month-stage" id="monthStage">
-        <!-- Hero Wallet Card -->
         <div class="hero-card">
           <div class="hero-top">
             <div>
-              <div class="hero-caption" id="heroCaption">이번 달 예상 순잉여금</div>
-              <div class="hero-amount num" id="heroSurplus">$0.00</div>
-              <div class="hero-subline" id="heroSubline">수입 $0.00 − 예정 지출 $0.00</div>
+              <div class="hero-caption" id="heroCaption">1월 예상 저축 · 상환 여력</div>
+              <div class="hero-amount num" id="heroSurplus">+$0.00</div>
+              <div class="hero-subline" id="heroSubline">수입 $0.00 − 지출 $0.00</div>
             </div>
             <button class="edit-trigger" id="heroEditBtn" type="button">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-              수정
+              급여·카드
             </button>
           </div>
 
           <div class="hero-progress-wrap">
             <div class="hero-progress-meta">
-              <span id="paidProgressText">납부 완료 0 / 0건</span>
+              <span id="paidProgressText">납부 체크 0 / 0건</span>
               <span class="num" id="paidProgressPct">0%</span>
             </div>
             <div class="progress-track">
@@ -1440,7 +1218,7 @@ body.sheet-open .app-shell {
 
           <div class="metric-strip">
             <div class="metric-cell">
-              <div class="metric-label">월 총수입</div>
+              <div class="metric-label">월 수입</div>
               <div class="metric-val blue num" id="kpiIncome">$0</div>
             </div>
             <div class="metric-cell">
@@ -1454,10 +1232,8 @@ body.sheet-open .app-shell {
           </div>
         </div>
 
-        <!-- Contextual Insights (Korea Remittance + Payday/Lease Timing) -->
         <div class="insight-stack" id="insightStack"></div>
 
-        <!-- Apple Segmented Filter -->
         <div class="segmented" role="tablist" aria-label="카테고리 필터">
           <div class="segmented-thumb" id="segThumb" aria-hidden="true"></div>
           <button class="seg-btn active" role="tab" aria-selected="true" data-filter="all">전체</button>
@@ -1466,24 +1242,22 @@ body.sheet-open .app-shell {
           <button class="seg-btn" role="tab" aria-selected="false" data-filter="life">생활·카드</button>
         </div>
 
-        <!-- Expense Checklist -->
         <div class="section-row">
-          <span class="section-heading" id="listCountLabel">지출 일정 · 0건</span>
-          <button class="section-right-btn" id="resetMonthCheckBtn" type="button">이번 달 체크 초기화</button>
+          <span class="section-heading" id="listCountLabel">지출 · 0건</span>
+          <button class="section-right-btn" id="resetMonthCheckBtn" type="button">체크 초기화</button>
         </div>
-
         <div class="grouped-list" id="expenseList"></div>
       </div>
     </section>
 
-    <!-- ═══════════════ TAB 2: 2027 ROADMAP ═══════════════ -->
+    <!-- ═══════════════ TAB 3: 2027 ROADMAP ═══════════════ -->
     <section class="view-panel" id="viewRoadmap" aria-label="2027 연간 로드맵">
       <div class="hero-card">
         <div class="hero-top" style="margin-bottom: var(--sp-3);">
           <div>
             <div class="hero-caption">2027년 말 목표 순자산 (차량 지분 포함)</div>
             <div class="hero-amount positive num">$31,788</div>
-            <div class="hero-subline">순수 금융자산 약 $29,288 · 한국 9.51% 대출 9/17 완납</div>
+            <div class="hero-subline">순수 금융자산 약 $29,288 · 광주은행 9/17 완납</div>
           </div>
         </div>
         <div class="metric-strip">
@@ -1497,45 +1271,51 @@ body.sheet-open .app-shell {
           </div>
           <div class="metric-cell">
             <div class="metric-label">2028 환급예상</div>
-            <div class="metric-val num" style="color:var(--green)">+$1,848</div>
+            <div class="metric-val green num">+$1,848</div>
           </div>
         </div>
       </div>
 
       <div class="section-row">
-        <span class="section-heading">핵심 마일스톤</span>
+        <span class="section-heading">실시간 목표 진행률</span>
       </div>
       <div class="goal-grid" id="roadmapGoals"></div>
 
       <div class="section-row">
-        <span class="section-heading">2027년 1~12월 월별 로드맵 (탭하여 이동)</span>
+        <span class="section-heading">2027년 1~12월 로드맵 (탭하여 이동)</span>
       </div>
       <div class="grouped-list" id="roadmapList"></div>
     </section>
   </main>
 </div>
 
-<!-- Sticky iOS Frosted-Glass Bottom Tab Bar -->
+<!-- Sticky iOS 3-Tab Frosted Glass Bar -->
 <nav class="tab-bar" aria-label="메인 탭">
   <div class="tab-bar-inner">
-    <button class="tab-btn active" id="tabMonth" type="button" aria-current="page">
+    <button class="tab-btn active" id="tabAssets" type="button" aria-current="page">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20M16 14h2"/></svg>
+      <span>자산</span>
+    </button>
+    <button class="tab-btn" id="tabMonth" type="button">
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18M9 15l2 2 4-4"/></svg>
       <span>이번 달</span>
     </button>
     <button class="tab-btn" id="tabRoadmap" type="button">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>
-      <span>2027 로드맵</span>
+      <span>로드맵</span>
     </button>
   </div>
 </nav>
 
-<!-- iOS Bottom Sheet for Income, Cards & Live FX -->
+<!-- Shared Backdrop -->
 <div class="sheet-backdrop" id="sheetBackdrop"></div>
-<div class="sheet" id="editSheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+
+<!-- ═══ SHEET 1: Settings (FX, Promotion Salary, Monthly Cards, Gemini Key) ═══ -->
+<div class="sheet" id="settingsSheet" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
   <div class="sheet-grabber" aria-hidden="true"></div>
   <div class="sheet-header">
-    <h2 class="sheet-title" id="sheetTitle">1월 수입 · 카드 · 환율</h2>
-    <button class="sheet-done-btn" id="closeSheetBtn" type="button">완료</button>
+    <h2 class="sheet-title" id="settingsTitle">설정 · 급여 · 환율</h2>
+    <button class="sheet-done-btn" data-close-sheet type="button">완료</button>
   </div>
 
   <div class="section-row" style="padding-top:0">
@@ -1548,8 +1328,8 @@ body.sheet-open .app-shell {
         <small id="fxMetaText">라이브 조회 대기 중</small>
       </label>
       <div class="form-input-wrap">
-        <input type="number" id="fxInput" step="0.01" inputmode="decimal" aria-label="CAD 대 KRW 환율">
-        <button class="fx-refresh-btn" id="refreshFxBtn" type="button" aria-label="라이브 환율 새로고침">
+        <input type="number" id="fxInput" step="0.01" inputmode="decimal">
+        <button class="fx-refresh-btn" id="refreshFxBtn" type="button">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
           갱신
         </button>
@@ -1564,10 +1344,10 @@ body.sheet-open .app-shell {
     <div class="form-row">
       <label for="promoMonthSelect">
         진급 시작 월
-        <small>선택 월부터 진급 급여 자동 적용</small>
+        <small>선택 월부터 인상 급여 적용</small>
       </label>
       <div class="form-input-wrap">
-        <select id="promoMonthSelect" aria-label="진급 적용 시작 월">
+        <select id="promoMonthSelect">
           <option value="13">미적용</option>
           <option value="1">1월부터</option>
           <option value="2">2월부터</option>
@@ -1590,7 +1370,7 @@ body.sheet-open .app-shell {
         <small>기본 $1,766.13</small>
       </label>
       <div class="form-input-wrap">
-        <input type="number" id="payPreInput" step="0.01" inputmode="decimal" placeholder="1766.13">
+        <input type="number" id="payPreInput" step="0.01" inputmode="decimal">
       </div>
     </div>
     <div class="form-row">
@@ -1599,13 +1379,13 @@ body.sheet-open .app-shell {
         <small>실제 입금액으로 수정 가능</small>
       </label>
       <div class="form-input-wrap">
-        <input type="number" id="payPostInput" step="0.01" inputmode="decimal" placeholder="2095.53">
+        <input type="number" id="payPostInput" step="0.01" inputmode="decimal">
       </div>
     </div>
   </div>
 
   <div class="section-row">
-    <span class="section-heading">이번 달 임시 조정 · 카드값 (CAD)</span>
+    <span class="section-heading" id="monthOverrideHeading">1월 임시 조정 · 카드값 (CAD)</span>
   </div>
   <div class="form-group">
     <div class="form-row">
@@ -1618,30 +1398,30 @@ body.sheet-open .app-shell {
       </div>
     </div>
     <div class="form-row">
-      <label for="amexInput">
-        AMEX
-        <small>생활비 외 추가분</small>
-      </label>
-      <div class="form-input-wrap">
-        <input type="number" id="amexInput" step="0.01" inputmode="decimal" placeholder="0.00">
-      </div>
+      <label for="amexInput">AMEX <small>생활비 외 추가분</small></label>
+      <div class="form-input-wrap"><input type="number" id="amexInput" step="0.01" inputmode="decimal" placeholder="0.00"></div>
     </div>
     <div class="form-row">
-      <label for="tdInput">
-        TD Visa
-        <small>생활비 외 추가분</small>
-      </label>
-      <div class="form-input-wrap">
-        <input type="number" id="tdInput" step="0.01" inputmode="decimal" placeholder="0.00">
-      </div>
+      <label for="tdInput">TD Visa <small>생활비 외 추가분</small></label>
+      <div class="form-input-wrap"><input type="number" id="tdInput" step="0.01" inputmode="decimal" placeholder="0.00"></div>
     </div>
     <div class="form-row">
-      <label for="extraInput">
-        추가 상환 / 기타
-        <small>일시상환 등 별도 지출</small>
+      <label for="extraInput">추가 지출 <small>일시상환 등</small></label>
+      <div class="form-input-wrap"><input type="number" id="extraInput" step="0.01" inputmode="decimal" placeholder="0.00"></div>
+    </div>
+  </div>
+
+  <div class="section-row">
+    <span class="section-heading">캡처 인식 엔진 (선택 · 무료)</span>
+  </div>
+  <div class="form-group">
+    <div class="form-row">
+      <label for="geminiKeyInput">
+        Gemini API 키
+        <small>비워두면 폰 내부 무료 OCR 작동</small>
       </label>
       <div class="form-input-wrap">
-        <input type="number" id="extraInput" step="0.01" inputmode="decimal" placeholder="0.00">
+        <input type="password" id="geminiKeyInput" class="wide-input" placeholder="AIza... (선택)" autocomplete="off">
       </div>
     </div>
   </div>
@@ -1652,68 +1432,164 @@ body.sheet-open .app-shell {
   </div>
 </div>
 
+<!-- ═══ SHEET 2: Quick Account Balance Edit ═══ -->
+<div class="sheet" id="accountSheet" role="dialog" aria-modal="true" aria-labelledby="acctSheetTitle">
+  <div class="sheet-grabber" aria-hidden="true"></div>
+  <div class="sheet-header">
+    <h2 class="sheet-title" id="acctSheetTitle">계좌 잔액 수정</h2>
+    <button class="sheet-done-btn" id="saveAccountBtn" type="button">저장</button>
+  </div>
+  <div class="form-group">
+    <div class="form-row">
+      <label for="acctAmountInput">
+        <span id="acctFieldLabel">현재 잔액</span>
+        <small id="acctFieldHint">숫자만 입력</small>
+      </label>
+      <div class="form-input-wrap">
+        <input type="number" id="acctAmountInput" step="0.01" inputmode="decimal" style="width:150px">
+      </div>
+    </div>
+  </div>
+  <div class="sheet-footer-actions">
+    <button class="text-action-btn" data-close-sheet type="button">취소</button>
+    <span style="font-size:12px;color:var(--text-3)" id="acctLastUpdated"></span>
+  </div>
+</div>
+
+<!-- ═══ SHEET 3: Screenshot Scan Review & Apply ═══ -->
+<div class="sheet" id="scanSheet" role="dialog" aria-modal="true" aria-labelledby="scanSheetTitle">
+  <div class="sheet-grabber" aria-hidden="true"></div>
+  <div class="sheet-header">
+    <h2 class="sheet-title" id="scanSheetTitle">캡처 인식 결과</h2>
+    <button class="sheet-done-btn" id="applyScanBtn" type="button">자산에 반영</button>
+  </div>
+
+  <div class="scan-status-box" id="scanStatusBox">
+    <img class="scan-thumb" id="scanThumb" alt="업로드된 캡처 미리보기">
+    <div class="scan-spinner" id="scanSpinner" aria-hidden="true"></div>
+    <div style="flex:1;min-width:0">
+      <div style="font-size:14px;font-weight:700" id="scanStatusTitle">이미지 분석 중…</div>
+      <div style="font-size:12px;color:var(--text-3);margin-top:2px" id="scanStatusDesc">인식된 항목만 초록색으로 표시됩니다</div>
+    </div>
+  </div>
+
+  <div class="section-row" style="padding-top:0">
+    <span class="section-heading">인식된 계좌 금액 (빈 칸은 기존값 유지)</span>
+  </div>
+  <div class="form-group">
+    <div class="form-row">
+      <label for="scanFhsa">WS FHSA <small>CAD</small></label>
+      <div class="form-input-wrap"><input type="number" id="scanFhsa" step="0.01" inputmode="decimal" placeholder="유지"></div>
+    </div>
+    <div class="form-row">
+      <label for="scanTfsa">WS TFSA <small>CAD</small></label>
+      <div class="form-input-wrap"><input type="number" id="scanTfsa" step="0.01" inputmode="decimal" placeholder="유지"></div>
+    </div>
+    <div class="form-row">
+      <label for="scanWsRrsp">WS RRSP <small>CAD</small></label>
+      <div class="form-input-wrap"><input type="number" id="scanWsRrsp" step="0.01" inputmode="decimal" placeholder="유지"></div>
+    </div>
+    <div class="form-row">
+      <label for="scanSunlife">Sunlife RRSP <small>CAD</small></label>
+      <div class="form-input-wrap"><input type="number" id="scanSunlife" step="0.01" inputmode="decimal" placeholder="유지"></div>
+    </div>
+    <div class="form-row">
+      <label for="scanCibc">CIBC 현금 <small>CAD</small></label>
+      <div class="form-input-wrap"><input type="number" id="scanCibc" step="0.01" inputmode="decimal" placeholder="유지"></div>
+    </div>
+    <div class="form-row">
+      <label for="scanLoan">광주은행 대출 <small>원 (KRW)</small></label>
+      <div class="form-input-wrap"><input type="number" id="scanLoan" step="1" inputmode="numeric" placeholder="유지"></div>
+    </div>
+  </div>
+
+  <div class="sheet-footer-actions">
+    <button class="text-action-btn" id="rescanBtn" type="button">다른 사진 선택</button>
+    <button class="text-action-btn" data-close-sheet type="button">닫기</button>
+  </div>
+</div>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 /* ═══════════════════════════════════════════════════════════════
-   2027 Master Financial Engine (Exact 365-Day Schedule + Live FX)
+   2027 Apple Fintech Engine · Assets + Expenses + Hybrid OCR/AI
    ═══════════════════════════════════════════════════════════════ */
-const STORAGE_KEY = 'expense-calc-2027-v2';
-const DEFAULT_FX = 920.65;
+const STORAGE_KEY = 'expense-calc-2027-v3';
+const LEGACY_KEY  = 'expense-calc-2027-v2';
+const DEFAULT_FX  = 920.65;
 
-// 2027 Exact Bi-weekly Dates
-const PAYDAY_ANCHOR = new Date(2027, 0, 8);  // Fri Jan 8, 2027
-const LEASE_ANCHOR  = new Date(2027, 0, 6);  // Wed Jan 6, 2027 (2 days before payday!)
+const PAYDAY_ANCHOR = new Date(2027, 0, 8);
+const LEASE_ANCHOR  = new Date(2027, 0, 6);
 
-// Verified 2027 Kwangju Bank PRIME플러스론3 (14,000,000 KRW, 9.51%, 60m Equal Principal)
-// Originated 2026-12-22 -> Fee-free from 2027-06-22 -> Lump sum 2027-06-25 -> Paid off 2027-09-17
 const KWANGJU_LOAN_PLAN = {
-  1: { krw: 320107, note: '1회차 (원금 233,353 + 24일 이자)', endLoan: 13766647 },
-  2: { krw: 344526, note: '2회차 (원금균등)', endLoan: 13533314 },
-  3: { krw: 332063, note: '3회차 (원금균등)', endLoan: 13299981 },
-  4: { krw: 340757, note: '4회차 (원금균등)', endLoan: 13066648 },
-  5: { krw: 335468, note: '5회차 (5/15 토→5/17 출금)', endLoan: 12833315 },
-  6: { krw: 336988, note: '6회차 · 6/22 수수료 0% 개시!', endLoan: 5213923, lumpCad: 8064 },
-  7: { krw: 240100, note: '7회차 (일시상환 후 이자 급감)', endLoan: 3615312, lumpCad: 1514 },
-  8: { krw: 239200, note: '8회차 (원금균등)', endLoan: 1602596, lumpCad: 1952 },
-  9: { krw: 236500, note: '9회차 · 9/17 전액 완납!', endLoan: 0, lumpCad: 1495 }
+  1: { krw: 320107, endLoan: 13766647 },
+  2: { krw: 344526, endLoan: 13533314 },
+  3: { krw: 332063, endLoan: 13299981 },
+  4: { krw: 340757, endLoan: 13066648 },
+  5: { krw: 335468, endLoan: 12833315 },
+  6: { krw: 336988, endLoan: 5213923 },
+  7: { krw: 240100, endLoan: 3615312 },
+  8: { krw: 239200, endLoan: 1602596 },
+  9: { krw: 236500, endLoan: 0 }
 };
 
-const KR_CANCER_KRW = 103520; // 21st
-const KR_POST_KRW   = 15710;  // 25th
-const KR_JAN_EXISTING = 10000; // Existing KRW balance in Jan
+const KR_CANCER_KRW   = 103520;
+const KR_POST_KRW     = 15710;
+const KR_JAN_EXISTING = 10000;
 
-// Monthly 2027 metadata (Synced with verified 365-day simulation)
 const MONTH_META = {
-  1:  { tag: '진급 전', tagType: '',       action: '현금 $1,766 출발 · 1~2월 렌트 $0 · 비상금 $3,000 돌파!',       taxRefund: 0,    eiBonus: 0,  carDown: 0,   fhsaPlan: 0,    endCash: 3308 },
-  2:  { tag: '진급 전', tagType: '',       action: '2월 렌트 $0 · 3월 이사 목돈($1,860) 확보 완료',               taxRefund: 0,    eiBonus: 0,  carDown: 0,   fhsaPlan: 0,    endCash: 4812 },
-  3:  { tag: '진급 · 3리스', tagType: 'warn', action: '3/1 룸렌트 이사($1,860) · $75k 진급 · 3회 리스 주의!',      taxRefund: 0,    eiBonus: 0,  carDown: 0,   fhsaPlan: 0,    endCash: 4887 },
-  4:  { tag: '3회 급여 ★', tagType: 'done',   action: '4/30 3번째 급여 + 세금환급($1,050) → CBIL 파킹 집중',       taxRefund: 1050, eiBonus: 0,  carDown: 0,   fhsaPlan: 0,    endCash: 9419 },
-  5:  { tag: '파킹 집중', tagType: '',        action: '5월분 한국 송금은 4/30 또는 5/12 전 미리 송금 추천',        taxRefund: 0,    eiBonus: 0,  carDown: 0,   fhsaPlan: 0,    endCash: 10812 },
-  6:  { tag: '6/22 수수료 0%', tagType: 'done', action: '6/25(금) 파킹 약 $8,064 광주은행 대출 첫 대규모 일시상환!',   taxRefund: 0,    eiBonus: 0,  carDown: 0,   fhsaPlan: 0,    endCash: 4139 },
-  7:  { tag: '대출 추격', tagType: '',        action: '추가 ~$1,514 상환 + 코나 사전 인스펙션 예약',               taxRefund: 0,    eiBonus: 0,  carDown: 0,   fhsaPlan: 0,    endCash: 4122 },
-  8:  { tag: '대출 추격', tagType: '',        action: '추가 ~$1,952 상환 · 대출 잔액 160만 원대로 축소',           taxRefund: 0,    eiBonus: 0,  carDown: 0,   fhsaPlan: 0,    endCash: 3667 },
-  9:  { tag: '완납 · 3리스', tagType: 'done', action: '9/17(금) 광주은행 대출 100% 완납! (3회 리스 날짜 체크)',        taxRefund: 0,    eiBonus: 0,  carDown: 0,   fhsaPlan: 14,   endCash: 3417 },
-  10: { tag: '3회 급여 · 차교체', tagType: 'done', action: 'TFSA $1,734 + $766 = $2,500 다운페이 + FHSA $2,354',  taxRefund: 0,    eiBonus: 0,  carDown: 766, fhsaPlan: 2354, endCash: 4150 },
-  11: { tag: 'FHSA 집중', tagType: 'done',    action: '새 AWD Open Loan(격주 ~$224) 시작 + FHSA $1,802',          taxRefund: 0,    eiBonus: 0,  carDown: 0,   fhsaPlan: 1802, endCash: 4139 },
-  12: { tag: '연말 결산', tagType: 'done',    action: 'EI 상한 +$34 · FHSA 누적 ~$6,234 달성 (2028 환급 $1,848)', taxRefund: 0,    eiBonus: 34, carDown: 0,   fhsaPlan: 1942, endCash: 4022 }
+  1:  { tag: '진급 전',         tagType: '',     action: '1~2월 렌트 $0 · 비상금 $3,000 조기 돌파',        taxRefund: 0,    eiBonus: 0,  fhsaPlan: 0 },
+  2:  { tag: '진급 전',         tagType: '',     action: '2월 렌트 $0 · 3월 이사 목돈($1,860) 확보 완료',  taxRefund: 0,    eiBonus: 0,  fhsaPlan: 0 },
+  3:  { tag: '진급 · 3리스',    tagType: 'warn', action: '3/1 룸렌트 이사($1,860) · 3회 리스 잔고 확인',   taxRefund: 0,    eiBonus: 0,  fhsaPlan: 0 },
+  4:  { tag: '3회 급여 ★',     tagType: 'done', action: '4/30 3번째 급여 + 세금환급($1,050) 파킹',        taxRefund: 1050, eiBonus: 0,  fhsaPlan: 0 },
+  5:  { tag: '파킹 집중',       tagType: '',     action: '5월 한국 송금은 4/30 또는 5/12 전 선송금',       taxRefund: 0,    eiBonus: 0,  fhsaPlan: 0 },
+  6:  { tag: '6/22 수수료 0%',  tagType: 'done', action: '6/25(금) 광주은행 ~$8,064 첫 대규모 일시상환',   taxRefund: 0,    eiBonus: 0,  fhsaPlan: 0 },
+  7:  { tag: '대출 추격',       tagType: '',     action: '추가 ~$1,514 상환 · 코나 사전 인스펙션 예약',    taxRefund: 0,    eiBonus: 0,  fhsaPlan: 0 },
+  8:  { tag: '대출 추격',       tagType: '',     action: '추가 ~$1,952 상환 · 잔액 160만 원대 축소',       taxRefund: 0,    eiBonus: 0,  fhsaPlan: 0 },
+  9:  { tag: '완납 · 3리스',    tagType: 'done', action: '9/17(금) 광주은행 대출 100% 완납!',              taxRefund: 0,    eiBonus: 0,  fhsaPlan: 14 },
+  10: { tag: '3급여 · 차교체',  tagType: 'done', action: 'TFSA $1,734 + $766 다운페이 + FHSA $2,354',     taxRefund: 0,    eiBonus: 0,  fhsaPlan: 2354 },
+  11: { tag: 'FHSA 집중',       tagType: 'done', action: '새 AWD 할부(격주 ~$224) + FHSA $1,802',          taxRefund: 0,    eiBonus: 0,  fhsaPlan: 1802 },
+  12: { tag: '연말 결산',       tagType: 'done', action: 'EI 상한 +$34 · FHSA 누적 ~$6,234 달성',          taxRefund: 0,    eiBonus: 34, fhsaPlan: 1942 }
 };
 
-// ─── App State ───
+const DEFAULT_ASSETS = {
+  cibc:        1766.31,
+  fhsa:        2942.38,
+  tfsa:        1734.47,
+  wsRrsp:      4359.44,
+  sunlifeRrsp: 4127.36,
+  loanKrw:     14000000,
+  updatedAt:   '2027. 1. 1.'
+};
+
+const ACCOUNT_DEFS = [
+  { id: 'cibc',        name: 'CIBC 체킹',     sub: '가용 현금 · 운영 버퍼', currency: 'CAD', color: 'blue',   group: 'asset', tag: '' },
+  { id: 'fhsa',        name: 'WS FHSA',       sub: '내 집 마련 비과세',    currency: 'CAD', color: 'green',  group: 'asset', tag: '' },
+  { id: 'tfsa',        name: 'WS TFSA',       sub: '10월 차량 다운페이',   currency: 'CAD', color: 'teal',   group: 'asset', tag: '차량용' },
+  { id: 'wsRrsp',      name: 'WS RRSP',       sub: '개인 은퇴 계좌',       currency: 'CAD', color: 'blue',   group: 'asset', tag: '' },
+  { id: 'sunlifeRrsp', name: 'Sunlife RRSP',  sub: '회사 4%+5% 매칭',      currency: 'CAD', color: 'orange', group: 'asset', tag: '9% 매칭' },
+  { id: 'loanKrw',     name: '광주은행 대출', sub: 'PRIME플러스론3 · 9.51%', currency: 'KRW', color: 'red',  group: 'debt',  tag: '9/17 완납' }
+];
+
 let state = {
   month: clampMonth(new Date()),
-  tab: 'month',
+  tab: 'assets',
   filter: 'all',
-  theme: 'auto', // 'auto' | 'light' | 'dark'
+  theme: 'auto',
   fxRate: DEFAULT_FX,
   fxUpdatedAt: '',
-  fxSource: 'default', // 'live' | 'manual' | 'default'
-  promoMonth: 3,       // 1..12 or 13 (not promoted yet)
+  fxSource: 'default',
+  promoMonth: 3,
   payPre: 1766.13,
   payPost: 2095.53,
-  checked: {},         // { [itemKey]: true }
-  monthOverrides: {}   // { [month]: { income?: number, amex?: number, td?: number, extra?: number } }
+  geminiApiKey: '',
+  assets: { ...DEFAULT_ASSETS },
+  checked: {},
+  monthOverrides: {}
 };
+
+let editingAccountId = null;
 
 function clampMonth(date) {
   return date.getFullYear() === 2027 ? (date.getMonth() + 1) : 1;
@@ -1721,17 +1597,22 @@ function clampMonth(date) {
 
 function loadState() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_KEY);
     if (!raw) return;
     const saved = JSON.parse(raw);
     if (saved && typeof saved === 'object') {
-      state = { ...state, ...saved };
+      state = {
+        ...state,
+        ...saved,
+        assets: { ...DEFAULT_ASSETS, ...(saved.assets || {}) }
+      };
       if (!state.month || state.month < 1 || state.month > 12) state.month = 1;
       if (!state.promoMonth || state.promoMonth < 1 || state.promoMonth > 13) state.promoMonth = 3;
       if (!state.payPre || isNaN(state.payPre)) state.payPre = 1766.13;
       if (!state.payPost || isNaN(state.payPost)) state.payPost = 2095.53;
       if (!state.checked) state.checked = {};
       if (!state.monthOverrides) state.monthOverrides = {};
+      if (!['assets', 'month', 'roadmap'].includes(state.tab)) state.tab = 'assets';
     }
   } catch (e) {}
 }
@@ -1740,26 +1621,21 @@ function saveState() {
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
 }
 
-// ─── Date & Currency Helpers ───
+// ─── Helpers ───
 function pad2(n) { return String(n).padStart(2, '0'); }
-
 function fmtCAD(v) {
-  const sign = v < 0 ? '-' : '';
-  return sign + '$' + Math.abs(v || 0).toLocaleString('en-CA', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const s = v < 0 ? '-' : '';
+  return s + '$' + Math.abs(v || 0).toLocaleString('en-CA', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
-
 function fmtCADShort(v) {
-  const sign = v < 0 ? '-' : '';
-  return sign + '$' + Math.round(Math.abs(v || 0)).toLocaleString('en-CA');
+  const s = v < 0 ? '-' : '';
+  return s + '$' + Math.round(Math.abs(v || 0)).toLocaleString('en-CA');
 }
+function fmtKRW(v) { return '₩' + Math.round(v || 0).toLocaleString('ko-KR'); }
 
-function fmtKRW(v) {
-  return '₩' + Math.round(v || 0).toLocaleString('ko-KR');
-}
-
-function getBiweeklyDatesInMonth(anchorDate, month1to12) {
-  const start = new Date(2027, month1to12 - 1, 1);
-  const end = new Date(2027, month1to12, 0);
+function getBiweeklyDatesInMonth(anchorDate, m) {
+  const start = new Date(2027, m - 1, 1);
+  const end = new Date(2027, m, 0);
   const res = [];
   const d = new Date(anchorDate.getTime());
   while (d <= end) {
@@ -1776,9 +1652,7 @@ function getDefaultIncome(m) {
   return Number((pays.length * perPay + meta.taxRefund + meta.eiBonus).toFixed(2));
 }
 
-function getMonthOverride(m) {
-  return state.monthOverrides[m] || {};
-}
+function getMonthOverride(m) { return state.monthOverrides[m] || {}; }
 
 function getEffectiveIncome(m) {
   const ov = getMonthOverride(m);
@@ -1787,7 +1661,7 @@ function getEffectiveIncome(m) {
     : getDefaultIncome(m);
 }
 
-// ─── Generate Month Items (Apple-Minimal, Sorted by Day) ───
+// ─── Build Clean Apple-Minimal Expense Items ───
 function buildMonthItems(m) {
   const fx = state.fxRate > 0 ? state.fxRate : DEFAULT_FX;
   const pays = getBiweeklyDatesInMonth(PAYDAY_ANCHOR, m);
@@ -1795,242 +1669,76 @@ function buildMonthItems(m) {
   const ov = getMonthOverride(m);
   const items = [];
 
-  // 1. Rent (1st of month)
   if (m <= 2) {
-    items.push({
-      key: `2027-${pad2(m)}-rent`,
-      day: 1,
-      dateLabel: `${m}/1`,
-      title: '월세',
-      sub: '2월 말까지 선납',
-      amount: 0,
-      cat: 'ca',
-      pill: '선납',
-      pillClass: 'pill-free',
-      autoDone: true
-    });
+    items.push({ key: `2027-${pad2(m)}-rent`, day: 1, dateLabel: `${m}/1`, title: '월세', sub: '2월 말까지 선납', amount: 0, cat: 'ca', pill: '선납', pillClass: 'pill-free', autoDone: true });
   } else if (m === 3) {
-    items.push({
-      key: `2027-03-rent`,
-      day: 1,
-      dateLabel: '3/1',
-      title: '룸렌트 입주',
-      sub: '보증금·이사 포함',
-      amount: 1860,
-      cat: 'ca',
-      pill: '이사',
-      pillClass: 'pill-warn'
-    });
+    items.push({ key: '2027-03-rent', day: 1, dateLabel: '3/1', title: '룸렌트 입주', sub: '보증금·이사 포함', amount: 1860, cat: 'ca', pill: '이사', pillClass: 'pill-warn' });
   } else {
-    items.push({
-      key: `2027-${pad2(m)}-rent`,
-      day: 1,
-      dateLabel: `${m}/1`,
-      title: '룸렌트',
-      sub: '',
-      amount: 780,
-      cat: 'ca'
-    });
+    items.push({ key: `2027-${pad2(m)}-rent`, day: 1, dateLabel: `${m}/1`, title: '룸렌트', sub: '', amount: 780, cat: 'ca' });
   }
 
-  // 2. Car Lease / Open Loan (Bi-weekly Wednesdays)
   leases.forEach((dt, i) => {
     const isNewCar = m >= 11;
     const isTriple = leases.length === 3 && i === 2;
     items.push({
-      key: `2027-${pad2(m)}-car-${dt.getDate()}`,
-      day: dt.getDate(),
+      key: `2027-${pad2(m)}-car-${dt.getDate()}`, day: dt.getDate(),
       dateLabel: `${m}/${dt.getDate()}(수)`,
       title: isNewCar ? `AWD 할부 #${i + 1}` : `차량리스 #${i + 1}`,
       sub: isTriple ? '급여 2일 전 확인' : '',
-      amount: isNewCar ? 224.00 : 240.86,
-      cat: 'ca',
-      pill: isTriple ? '3회차' : '',
-      pillClass: isTriple ? 'pill-warn' : ''
+      amount: isNewCar ? 224.00 : 240.86, cat: 'ca',
+      pill: isTriple ? '3회차' : '', pillClass: isTriple ? 'pill-warn' : ''
     });
   });
 
-  // 3. Living Budget ($300 on 1st & 2nd payday only)
   pays.slice(0, 2).forEach((dt, i) => {
-    items.push({
-      key: `2027-${pad2(m)}-living-${i + 1}`,
-      day: dt.getDate(),
-      dateLabel: `${m}/${dt.getDate()}(금)`,
-      title: `생활비 ${i + 1}차`,
-      sub: '',
-      amount: 300,
-      cat: 'life'
-    });
+    items.push({ key: `2027-${pad2(m)}-living-${i + 1}`, day: dt.getDate(), dateLabel: `${m}/${dt.getDate()}(금)`, title: `생활비 ${i + 1}차`, sub: '', amount: 300, cat: 'life' });
   });
 
-  // 4. Phone (10th)
-  items.push({
-    key: `2027-${pad2(m)}-phone`,
-    day: 10,
-    dateLabel: `${m}/10`,
-    title: '통신비',
-    sub: '',
-    amount: 80,
-    cat: 'ca'
-  });
+  items.push({ key: `2027-${pad2(m)}-phone`, day: 10, dateLabel: `${m}/10`, title: '통신비', sub: '', amount: 80, cat: 'ca' });
 
-  // 5. Kwangju Bank Loan (15th, Jan–Sep)
   const loanInfo = KWANGJU_LOAN_PLAN[m];
   if (loanInfo) {
     const netKrw = m === 1 ? Math.max(0, loanInfo.krw - KR_JAN_EXISTING) : loanInfo.krw;
     items.push({
-      key: `2027-${pad2(m)}-kwangju`,
-      day: 15,
-      dateLabel: `${m}/15`,
-      title: '광주은행 대출',
-      sub: m === 1 ? '1회차 · 잔고 ₩1만 차감' : `${m}회차`,
-      amount: Number((netKrw / fx).toFixed(2)),
-      krw: loanInfo.krw,
-      cat: 'kr',
-      pill: '한국',
-      pillClass: 'pill-kr'
+      key: `2027-${pad2(m)}-kwangju`, day: 15, dateLabel: `${m}/15`,
+      title: '광주은행 대출', sub: m === 1 ? '1회차 · 잔고 ₩1만 차감' : `${m}회차`,
+      amount: Number((netKrw / fx).toFixed(2)), krw: loanInfo.krw, cat: 'kr', pill: '한국', pillClass: 'pill-kr'
     });
   }
 
-  // 6. Netflix (18th)
-  items.push({
-    key: `2027-${pad2(m)}-netflix`,
-    day: 18,
-    dateLabel: `${m}/18`,
-    title: 'Netflix',
-    sub: '',
-    amount: 9.03,
-    cat: 'ca'
-  });
+  items.push({ key: `2027-${pad2(m)}-netflix`, day: 18, dateLabel: `${m}/18`, title: 'Netflix', sub: '', amount: 9.03, cat: 'ca' });
+  items.push({ key: `2027-${pad2(m)}-krcancer`, day: 21, dateLabel: `${m}/21`, title: '암보험', sub: '', amount: Number((KR_CANCER_KRW / fx).toFixed(2)), krw: KR_CANCER_KRW, cat: 'kr', pill: '한국', pillClass: 'pill-kr' });
+  items.push({ key: `2027-${pad2(m)}-carins`, day: 23, dateLabel: `${m}/23`, title: '차량보험', sub: '', amount: 291.65, cat: 'ca' });
+  items.push({ key: `2027-${pad2(m)}-homeins`, day: 23, dateLabel: `${m}/23`, title: '주택보험', sub: '', amount: 50.58, cat: 'ca' });
+  items.push({ key: `2027-${pad2(m)}-krpost`, day: 25, dateLabel: `${m}/25`, title: '우체국 보험', sub: '', amount: Number((KR_POST_KRW / fx).toFixed(2)), krw: KR_POST_KRW, cat: 'kr', pill: '한국', pillClass: 'pill-kr' });
+  items.push({ key: `2027-${pad2(m)}-amazon`, day: 27, dateLabel: `${m}/27`, title: 'Amazon', sub: '', amount: 11.29, cat: 'ca' });
 
-  // 7. Korean Cancer Insurance (21st)
-  items.push({
-    key: `2027-${pad2(m)}-krcancer`,
-    day: 21,
-    dateLabel: `${m}/21`,
-    title: '암보험',
-    sub: '',
-    amount: Number((KR_CANCER_KRW / fx).toFixed(2)),
-    krw: KR_CANCER_KRW,
-    cat: 'kr',
-    pill: '한국',
-    pillClass: 'pill-kr'
-  });
-
-  // 8. Auto & Home Insurance (23rd)
-  items.push({
-    key: `2027-${pad2(m)}-carins`,
-    day: 23,
-    dateLabel: `${m}/23`,
-    title: '차량보험',
-    sub: '',
-    amount: 291.65,
-    cat: 'ca'
-  });
-  items.push({
-    key: `2027-${pad2(m)}-homeins`,
-    day: 23,
-    dateLabel: `${m}/23`,
-    title: '주택보험',
-    sub: '',
-    amount: 50.58,
-    cat: 'ca'
-  });
-
-  // 9. Korean Post Office Insurance (25th)
-  items.push({
-    key: `2027-${pad2(m)}-krpost`,
-    day: 25,
-    dateLabel: `${m}/25`,
-    title: '우체국 보험',
-    sub: '',
-    amount: Number((KR_POST_KRW / fx).toFixed(2)),
-    krw: KR_POST_KRW,
-    cat: 'kr',
-    pill: '한국',
-    pillClass: 'pill-kr'
-  });
-
-  // 10. Amazon (27th)
-  items.push({
-    key: `2027-${pad2(m)}-amazon`,
-    day: 27,
-    dateLabel: `${m}/27`,
-    title: 'Amazon',
-    sub: '',
-    amount: 11.29,
-    cat: 'ca'
-  });
-
-  // 11. Optional Variable Inputs (AMEX, TD, Extra)
-  const amex = Number(ov.amex) || 0;
-  const td   = Number(ov.td) || 0;
-  const extra = Number(ov.extra) || 0;
-
-  if (amex > 0) {
-    items.push({
-      key: `2027-${pad2(m)}-amex`,
-      day: 17,
-      dateLabel: `${m}/17`,
-      title: 'AMEX',
-      sub: '',
-      amount: amex,
-      cat: 'life',
-      pill: '카드',
-      pillClass: 'pill-life'
-    });
-  }
-  if (td > 0) {
-    items.push({
-      key: `2027-${pad2(m)}-td`,
-      day: 17,
-      dateLabel: `${m}/17`,
-      title: 'TD Visa',
-      sub: '',
-      amount: td,
-      cat: 'life',
-      pill: '카드',
-      pillClass: 'pill-life'
-    });
-  }
-  if (extra > 0) {
-    items.push({
-      key: `2027-${pad2(m)}-extra`,
-      day: 28,
-      dateLabel: `${m}/28`,
-      title: '추가 지출',
-      sub: '',
-      amount: extra,
-      cat: 'life',
-      pill: '추가',
-      pillClass: 'pill-warn'
-    });
-  }
+  const amex = Number(ov.amex) || 0, td = Number(ov.td) || 0, extra = Number(ov.extra) || 0;
+  if (amex > 0) items.push({ key: `2027-${pad2(m)}-amex`, day: 17, dateLabel: `${m}/17`, title: 'AMEX', sub: '', amount: amex, cat: 'life', pill: '카드', pillClass: 'pill-life' });
+  if (td > 0) items.push({ key: `2027-${pad2(m)}-td`, day: 17, dateLabel: `${m}/17`, title: 'TD Visa', sub: '', amount: td, cat: 'life', pill: '카드', pillClass: 'pill-life' });
+  if (extra > 0) items.push({ key: `2027-${pad2(m)}-extra`, day: 28, dateLabel: `${m}/28`, title: '추가 지출', sub: '', amount: extra, cat: 'life', pill: '추가', pillClass: 'pill-warn' });
 
   return items.sort((a, b) => a.day - b.day || a.title.localeCompare(b.title));
 }
 
 function isItemDone(item) {
-  if (state.checked[item.key] !== undefined) return !!state.checked[item.key];
-  return !!item.autoDone;
+  return state.checked[item.key] !== undefined ? !!state.checked[item.key] : !!item.autoDone;
 }
 
-// ─── Live Exchange Rate Fetcher ───
+// ─── Live FX ───
 async function fetchLiveFX(showNotice = false) {
   const dot = document.getElementById('fxDot');
   const btn = document.getElementById('refreshFxBtn');
   dot.classList.add('loading');
   btn.classList.add('spinning');
 
-  let rate = null;
-  let dateStr = '';
-
+  let rate = null, dateStr = '';
   try {
-    const res = await fetch('https://open.er-api.com/v6/latest/CAD', { cache: 'no-store' });
-    if (res.ok) {
-      const data = await res.json();
-      if (data?.rates?.KRW) {
-        rate = Number(data.rates.KRW);
+    const r = await fetch('https://open.er-api.com/v6/latest/CAD', { cache: 'no-store' });
+    if (r.ok) {
+      const d = await r.json();
+      if (d?.rates?.KRW) {
+        rate = Number(d.rates.KRW);
         dateStr = new Date().toLocaleDateString('ko-KR', { month: 'numeric', day: 'numeric' });
       }
     }
@@ -2038,13 +1746,10 @@ async function fetchLiveFX(showNotice = false) {
 
   if (!rate) {
     try {
-      const res2 = await fetch('https://api.frankfurter.dev/v1/latest?base=CAD&symbols=KRW', { cache: 'no-store' });
-      if (res2.ok) {
-        const data2 = await res2.json();
-        if (data2?.rates?.KRW) {
-          rate = Number(data2.rates.KRW);
-          dateStr = data2.date || '';
-        }
+      const r2 = await fetch('https://api.frankfurter.dev/v1/latest?base=CAD&symbols=KRW', { cache: 'no-store' });
+      if (r2.ok) {
+        const d2 = await r2.json();
+        if (d2?.rates?.KRW) { rate = Number(d2.rates.KRW); dateStr = d2.date || ''; }
       }
     } catch (e) {}
   }
@@ -2061,52 +1766,120 @@ async function fetchLiveFX(showNotice = false) {
     if (showNotice) showToast(`라이브 환율 갱신: ₩${state.fxRate.toLocaleString('ko-KR')}`);
   } else {
     updateFXHeader();
-    if (showNotice) showToast('오프라인 상태 · 저장된 환율 유지');
+    if (showNotice) showToast('오프라인 · 저장된 환율 유지');
   }
 }
 
 function updateFXHeader() {
   const label = state.fxSource === 'manual'
-    ? `수동 환율 ₩${state.fxRate.toLocaleString('ko-KR')}/CAD`
+    ? `수동 ₩${state.fxRate.toLocaleString('ko-KR')}/CAD`
     : `라이브 ₩${state.fxRate.toLocaleString('ko-KR')}/CAD${state.fxUpdatedAt ? ` · ${state.fxUpdatedAt}` : ''}`;
   document.getElementById('fxHeaderText').textContent = label;
   const meta = document.getElementById('fxMetaText');
-  if (meta) {
-    meta.textContent = state.fxSource === 'manual'
-      ? '직접 입력한 환율 적용 중'
-      : `실시간 자동 수신${state.fxUpdatedAt ? ` (${state.fxUpdatedAt} 기준)` : ''}`;
-  }
+  if (meta) meta.textContent = state.fxSource === 'manual' ? '직접 입력 환율' : `자동 수신${state.fxUpdatedAt ? ` (${state.fxUpdatedAt})` : ''}`;
 }
 
-// ─── Theme Management (Auto System + Manual Toggle) ───
+// ─── Theme ───
 const prefersDark = window.matchMedia('(prefers-color-scheme: dark)');
-
 function applyTheme() {
   const effective = state.theme === 'auto' ? (prefersDark.matches ? 'dark' : 'light') : state.theme;
   document.documentElement.setAttribute('data-theme', effective);
-  const icon = document.getElementById('themeIcon');
-  if (effective === 'dark') {
-    icon.innerHTML = '<circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>';
-  } else {
-    icon.innerHTML = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
-  }
+  document.getElementById('themeIcon').innerHTML = effective === 'dark'
+    ? '<circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>'
+    : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
 }
+prefersDark.addEventListener('change', () => { if (state.theme === 'auto') applyTheme(); });
 
-prefersDark.addEventListener('change', () => {
-  if (state.theme === 'auto') applyTheme();
-});
-
-// ─── Toast Helper ───
+// ─── Toast ───
 let toastTimer = null;
 function showToast(msg) {
   const el = document.getElementById('toast');
   el.textContent = msg;
   el.classList.add('show');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove('show'), 2000);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
 }
 
-// ─── Render Month View ───
+// ─── Render TAB 1: Assets / Fintech Home ───
+function getAccountIconSVG(id) {
+  if (id === 'cibc') return '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg>';
+  if (id === 'fhsa') return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg>';
+  if (id === 'tfsa') return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 17h14l1-5-2.5-5h-11L4 12l1 5z"/><circle cx="7.5" cy="17" r="1.5"/><circle cx="16.5" cy="17" r="1.5"/></svg>';
+  if (id === 'wsRrsp' || id === 'sunlifeRrsp') return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>';
+  return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5"/></svg>';
+}
+
+function renderAssets() {
+  const a = state.assets;
+  const fx = state.fxRate > 0 ? state.fxRate : DEFAULT_FX;
+  const m = state.month;
+
+  const cash = Number(a.cibc) || 0;
+  const invest = (Number(a.fhsa) || 0) + (Number(a.tfsa) || 0) + (Number(a.wsRrsp) || 0) + (Number(a.sunlifeRrsp) || 0);
+  const totalAssets = cash + invest;
+  const loanCad = (Number(a.loanKrw) || 0) / fx;
+  const netWorth = totalAssets - loanCad;
+
+  // Current month savings & spending
+  const items = buildMonthItems(m);
+  const income = getEffectiveIncome(m);
+  const spend = items.reduce((s, x) => s + x.amount, 0);
+  const save = income - spend;
+
+  document.getElementById('totalAssetsVal').textContent = fmtCAD(totalAssets);
+  const loanMan = Math.round((Number(a.loanKrw) || 0) / 10000);
+  document.getElementById('netWorthSubline').textContent = `순자산 ${fmtCADShort(netWorth)} · 대출 ${loanMan > 0 ? `₩${loanMan.toLocaleString()}만` : '₩0'}`;
+  document.getElementById('quickMonthLabel').textContent = `${m}월 지출`;
+
+  document.getElementById('homeCashVal').textContent = fmtCADShort(cash);
+  document.getElementById('homeSaveLabel').textContent = `${m}월 저축`;
+  document.getElementById('homeSaveVal').textContent = (save >= 0 ? '+' : '') + fmtCADShort(save);
+  document.getElementById('homeSaveVal').className = `metric-val num ${save >= 0 ? 'green' : ''}`;
+  document.getElementById('homeSpendLabel').textContent = `${m}월 지출`;
+  document.getElementById('homeSpendVal').textContent = fmtCADShort(spend);
+
+  document.getElementById('investSubtotal').textContent = `투자 ${fmtCADShort(invest)}`;
+  document.getElementById('scanEngineBadge').textContent = state.geminiApiKey
+    ? 'Gemini AI Vision 활성화'
+    : '로컬 무료 OCR · 외부 전송 없음';
+  document.getElementById('openAiKeyBtn').textContent = state.geminiApiKey ? 'AI 키 관리' : 'AI 키 설정';
+
+  const renderGroup = (group) => ACCOUNT_DEFS.filter(d => d.group === group).map(def => {
+    const val = Number(a[def.id]) || 0;
+    const isKrw = def.currency === 'KRW';
+    const primaryAmt = isKrw ? fmtKRW(val) : fmtCAD(val);
+    const subAmt = isKrw ? `약 ${fmtCAD(val / fx)}` : '';
+    const pillHtml = def.tag ? `<span class="pill-tag ${def.color === 'red' ? 'pill-warn' : 'pill-ca'}">${def.tag}</span>` : '';
+    return `
+      <button class="account-row" type="button" data-acct="${def.id}">
+        <span class="acct-icon ${def.color}">${getAccountIconSVG(def.id)}</span>
+        <span class="row-main">
+          <span class="row-title-line">
+            <span class="row-title">${def.name}</span>
+            ${pillHtml}
+          </span>
+          <span class="row-meta">${def.sub}</span>
+        </span>
+        <span class="row-right">
+          <span class="row-right-col">
+            <span class="row-amount num ${isKrw && val > 0 ? 'red' : ''}">${primaryAmt}</span>
+            ${subAmt ? `<span class="row-sub num">${subAmt}</span>` : ''}
+          </span>
+          <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+        </span>
+      </button>
+    `;
+  }).join('');
+
+  document.getElementById('assetAccountsList').innerHTML = renderGroup('asset');
+  document.getElementById('debtAccountsList').innerHTML = renderGroup('debt');
+
+  document.querySelectorAll('.account-row').forEach(btn => {
+    btn.addEventListener('click', () => openAccountSheet(btn.dataset.acct));
+  });
+}
+
+// ─── Render TAB 2: This Month ───
 function renderMonth() {
   const m = state.month;
   const meta = MONTH_META[m];
@@ -2115,7 +1888,6 @@ function renderMonth() {
   const items = buildMonthItems(m);
   const fx = state.fxRate > 0 ? state.fxRate : DEFAULT_FX;
 
-  // Header nav
   document.getElementById('monthTitle').textContent = `2027년 ${m}월`;
   const tagEl = document.getElementById('monthTag');
   const isPromoStart = m === state.promoMonth;
@@ -2130,12 +1902,10 @@ function renderMonth() {
 
   const payStr = pays.map(d => `${d.getDate()}`).join('·');
   const leaseStr = leases.map(d => `${d.getDate()}`).join('·');
-  document.getElementById('monthPaySub').textContent = `급여(금) ${payStr}일  ·  리스(수) ${leaseStr}일`;
-
+  document.getElementById('monthPaySub').textContent = `급여(금) ${payStr}일 · 리스(수) ${leaseStr}일`;
   document.getElementById('prevMonthBtn').disabled = (m <= 1);
   document.getElementById('nextMonthBtn').disabled = (m >= 12);
 
-  // Totals (always over ALL items of the month for accurate KPIs)
   const income = getEffectiveIncome(m);
   const scheduled = items.reduce((s, x) => s + x.amount, 0);
   const paidItems = items.filter(isItemDone);
@@ -2147,28 +1917,25 @@ function renderMonth() {
   const heroEl = document.getElementById('heroSurplus');
   heroEl.textContent = (surplus >= 0 ? '+' : '') + fmtCAD(surplus);
   heroEl.className = `hero-amount num ${surplus >= 0 ? 'positive' : 'negative'}`;
-
-  document.getElementById('heroCaption').textContent = surplus >= 0 ? `${m}월 예상 순잉여금 (저축·상환 여력)` : `${m}월 예상 부족액`;
-  document.getElementById('heroSubline').textContent = `수입 ${fmtCAD(income)} − 예정 지출 ${fmtCAD(scheduled)}`;
+  document.getElementById('heroCaption').textContent = surplus >= 0 ? `${m}월 예상 저축 · 상환 여력` : `${m}월 예상 부족액`;
+  document.getElementById('heroSubline').textContent = `수입 ${fmtCAD(income)} − 지출 ${fmtCAD(scheduled)}`;
 
   document.getElementById('paidProgressText').textContent = `납부 체크 ${paidItems.length} / ${items.length}건`;
   document.getElementById('paidProgressPct').textContent = `${pct}%`;
   document.getElementById('paidProgressBar').style.width = `${pct}%`;
-
   document.getElementById('kpiIncome').textContent = fmtCADShort(income);
   document.getElementById('kpiPaid').textContent = fmtCADShort(paidSum);
   document.getElementById('kpiLeft').textContent = fmtCADShort(leftSum);
 
-  // Insight Cards (Concise 1-line Apple style)
+  // Insights
   const loanInfo = KWANGJU_LOAN_PLAN[m];
   const krTotalKrw = (loanInfo ? loanInfo.krw : 0) + KR_CANCER_KRW + KR_POST_KRW - (m === 1 ? KR_JAN_EXISTING : 0);
   const krTotalCad = krTotalKrw / fx;
-  const firstPay = pays[0];
-  const sendDateText = m === 5 ? '4/30 또는 5/12 전 선송금' : `${m}/${firstPay.getDate()}(금) 송금`;
+  const sendDateText = m === 5 ? '4/30 또는 5/12 전 선송금' : `${m}/${pays[0].getDate()}(금) 송금`;
+  const isWarn = leases.length === 3 || m === 3;
+  const isMilestone = m === 6 || m === 9 || m === 10;
 
-  const insights = [];
-
-  insights.push(`
+  document.getElementById('insightStack').innerHTML = `
     <div class="insight-card">
       <div class="insight-icon teal">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
@@ -2176,21 +1943,14 @@ function renderMonth() {
       <div class="insight-body">
         <div class="insight-head">
           <span class="insight-title">한국 송금 · ${fmtKRW(krTotalKrw)}</span>
-          <button class="copy-chip" type="button" data-copy="${Math.round(krTotalKrw)}" aria-label="송금 원화 복사">
+          <button class="copy-chip" type="button" data-copy="${Math.round(krTotalKrw)}">
             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
             복사
           </button>
         </div>
-        <div class="insight-desc">
-          약 <strong class="num">${fmtCAD(krTotalCad)}</strong> · ${sendDateText}${loanInfo ? '' : ' (보험만)'}
-        </div>
+        <div class="insight-desc">약 <strong class="num">${fmtCAD(krTotalCad)}</strong> · ${sendDateText}${loanInfo ? '' : ' (보험만)'}</div>
       </div>
     </div>
-  `);
-
-  const isWarn = leases.length === 3 || m === 3;
-  const isMilestone = m === 6 || m === 9 || m === 10;
-  insights.push(`
     <div class="insight-card">
       <div class="insight-icon ${isWarn ? 'warn' : (isMilestone ? 'green' : '')}">
         ${isWarn
@@ -2198,17 +1958,12 @@ function renderMonth() {
           : '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>'}
       </div>
       <div class="insight-body">
-        <div class="insight-head">
-          <span class="insight-title">${m}월 포인트</span>
-        </div>
+        <div class="insight-head"><span class="insight-title">${m}월 포인트</span></div>
         <div class="insight-desc">${meta.action}</div>
       </div>
     </div>
-  `);
+  `;
 
-  document.getElementById('insightStack').innerHTML = insights.join('');
-
-  // Bind Copy buttons
   document.querySelectorAll('.copy-chip').forEach(btn => {
     btn.addEventListener('click', async () => {
       const val = btn.dataset.copy;
@@ -2254,8 +2009,10 @@ function renderMonth() {
             </span>
           </span>
           <span class="row-right">
-            <span class="row-amount num">${fmtCAD(item.amount)}</span>
-            ${rightSubHtml}
+            <span class="row-right-col">
+              <span class="row-amount num">${fmtCAD(item.amount)}</span>
+              ${rightSubHtml}
+            </span>
           </span>
         </button>
       `;
@@ -2265,8 +2022,7 @@ function renderMonth() {
       row.addEventListener('click', () => {
         const key = row.dataset.key;
         const item = filtered.find(x => x.key === key);
-        const cur = isItemDone(item);
-        state.checked[key] = !cur;
+        state.checked[key] = !isItemDone(item);
         saveState();
         if (navigator.vibrate) navigator.vibrate(8);
         renderMonth();
@@ -2274,7 +2030,6 @@ function renderMonth() {
     });
   }
 
-  // Update Segmented Control thumb position
   const filterIdx = ['all', 'ca', 'kr', 'life'].indexOf(state.filter);
   document.getElementById('segThumb').style.transform = `translateX(${Math.max(0, filterIdx) * 100}%)`;
   document.querySelectorAll('.seg-btn').forEach(b => {
@@ -2284,61 +2039,57 @@ function renderMonth() {
   });
 }
 
-// ─── Render Roadmap View ───
+// ─── Render TAB 3: Roadmap (Live Asset Linked!) ───
 function renderRoadmap() {
-  const m = state.month;
-  const curLoan = KWANGJU_LOAN_PLAN[m] ? KWANGJU_LOAN_PLAN[m].endLoan : 0;
-  const loanPaidPct = Math.round(((14000000 - curLoan) / 14000000) * 100);
-  const fhsaSoFar = Object.entries(MONTH_META)
-    .filter(([k]) => Number(k) <= m)
-    .reduce((s, [, v]) => s + v.fhsaPlan, 0);
-  const fhsaPct = Math.min(100, Math.round((fhsaSoFar / 6112) * 100));
+  const a = state.assets;
+  const cashPct = Math.min(100, Math.round((Number(a.cibc) / 4022) * 100));
+  const loanNow = Math.max(0, Number(a.loanKrw) || 0);
+  const loanPaidPct = Math.min(100, Math.max(0, Math.round(((14000000 - loanNow) / 14000000) * 100)));
+  const carPct = Math.min(100, Math.round((Number(a.tfsa) / 2500) * 100));
+  const fhsaPct = Math.min(100, Math.round((Number(a.fhsa) / 9444) * 100));
 
   document.getElementById('roadmapGoals').innerHTML = `
     <div class="goal-card">
       <div>
         <div class="goal-top">
-          <span class="goal-label">비상금 + CIBC 버퍼</span>
-          <span class="goal-badge green">1월 달성</span>
+          <span class="goal-label">비상금+버퍼</span>
+          <span class="goal-badge green">${cashPct}%</span>
         </div>
-        <div class="goal-val num">$4,022</div>
-        <div class="goal-sub">비상금 $3,000 + 월초 버퍼</div>
+        <div class="goal-val num">${fmtCADShort(a.cibc)}</div>
+        <div class="goal-sub">목표 $4,022 (비상금 $3k)</div>
       </div>
-      <div class="progress-track"><div class="progress-fill green" style="width:100%"></div></div>
+      <div class="progress-track"><div class="progress-fill green" style="width:${cashPct}%"></div></div>
     </div>
-
     <div class="goal-card">
       <div>
         <div class="goal-top">
-          <span class="goal-label">광주은행 9.51% 대출</span>
-          <span class="goal-badge ${curLoan === 0 ? 'green' : 'orange'}">${curLoan === 0 ? '완납!' : `${m}월 기준`}</span>
+          <span class="goal-label">광주은행 대출</span>
+          <span class="goal-badge ${loanNow === 0 ? 'green' : 'orange'}">${loanNow === 0 ? '완납!' : `${loanPaidPct}% 상환`}</span>
         </div>
-        <div class="goal-val num">${curLoan === 0 ? '₩0' : `${Math.round(curLoan / 10000).toLocaleString()}만`}</div>
-        <div class="goal-sub">6/22 수수료 0% → 9/17 완납</div>
+        <div class="goal-val num">${loanNow === 0 ? '₩0' : `${Math.round(loanNow / 10000).toLocaleString()}만`}</div>
+        <div class="goal-sub">6/22 수수료 0% → 9/17 끝</div>
       </div>
-      <div class="progress-track"><div class="progress-fill ${curLoan === 0 ? 'green' : 'orange'}" style="width:${loanPaidPct}%"></div></div>
+      <div class="progress-track"><div class="progress-fill ${loanNow === 0 ? 'green' : 'orange'}" style="width:${loanPaidPct}%"></div></div>
     </div>
-
     <div class="goal-card">
       <div>
         <div class="goal-top">
           <span class="goal-label">10월 차 다운페이</span>
-          <span class="goal-badge">2단 콤보</span>
+          <span class="goal-badge">${carPct}%</span>
         </div>
-        <div class="goal-val num">$2,500</div>
-        <div class="goal-sub">TFSA $1,734 + 10월 $766</div>
+        <div class="goal-val num">${fmtCADShort(a.tfsa)}</div>
+        <div class="goal-sub">목표 $2,500 (2단 콤보)</div>
       </div>
-      <div class="progress-track"><div class="progress-fill" style="width:${m >= 10 ? 100 : 69}%"></div></div>
+      <div class="progress-track"><div class="progress-fill" style="width:${carPct}%"></div></div>
     </div>
-
     <div class="goal-card">
       <div>
         <div class="goal-top">
-          <span class="goal-label">2027 신규 FHSA</span>
+          <span class="goal-label">FHSA 누적</span>
           <span class="goal-badge green">${fhsaPct}%</span>
         </div>
-        <div class="goal-val num">${fmtCADShort(fhsaSoFar)}</div>
-        <div class="goal-sub">목표 ~$6,234 (CBIL 이자 포함)</div>
+        <div class="goal-val num">${fmtCADShort(a.fhsa)}</div>
+        <div class="goal-sub">연말 목표 ~$9,444</div>
       </div>
       <div class="progress-track"><div class="progress-fill green" style="width:${fhsaPct}%"></div></div>
     </div>
@@ -2352,23 +2103,21 @@ function renderRoadmap() {
     const surp = inc - exp;
     const loan = KWANGJU_LOAN_PLAN[i] ? KWANGJU_LOAN_PLAN[i].endLoan : 0;
     const meta = MONTH_META[i];
-    const isCur = i === state.month;
-
     rows.push(`
-      <button class="roadmap-row ${isCur ? 'current' : ''}" type="button" data-jump="${i}">
+      <button class="roadmap-row ${i === state.month ? 'current' : ''}" type="button" data-jump="${i}">
         <span class="rm-month-badge num">${i}월</span>
         <span class="rm-body">
           <span class="rm-title">
-            <span>${meta.tag}</span>
-            ${loan === 0 && i === 9 ? '<span class="pill-tag pill-free">대출 끝</span>' : ''}
-            ${i === 10 ? '<span class="pill-tag pill-ca">차 교체</span>' : ''}
+            <span>${i < state.promoMonth ? '진급 전' : meta.tag}</span>
+            ${i === 9 ? '<span class="pill-tag pill-free">완납</span>' : ''}
+            ${i === 10 ? '<span class="pill-tag pill-ca">차교체</span>' : ''}
           </span>
           <span class="rm-sub">${meta.action}</span>
         </span>
         <span class="rm-right">
           <span>
             <span class="rm-surplus num">${surp >= 0 ? '+' : ''}${fmtCADShort(surp)}</span>
-            <span class="rm-loan num" style="display:block">${loan > 0 ? `대출 ${Math.round(loan / 10000)}만` : (meta.fhsaPlan > 0 ? `FHSA +$${meta.fhsaPlan.toLocaleString()}` : '무부채')}</span>
+            <span class="rm-loan num">${loan > 0 ? `대출 ${Math.round(loan / 10000)}만` : (meta.fhsaPlan > 0 ? `FHSA +$${meta.fhsaPlan.toLocaleString()}` : '무부채')}</span>
           </span>
           <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
         </span>
@@ -2382,28 +2131,377 @@ function renderRoadmap() {
     btn.addEventListener('click', () => {
       state.month = Number(btn.dataset.jump);
       switchTab('month');
-      saveState();
       renderAll();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     });
   });
 }
 
-// ─── Tab Switching ───
+// ─── Tabs & Sheet Helpers ───
 function switchTab(tab) {
   state.tab = tab;
-  const isMonth = tab === 'month';
-  document.getElementById('viewMonth').classList.toggle('active', isMonth);
-  document.getElementById('viewRoadmap').classList.toggle('active', !isMonth);
-  document.getElementById('tabMonth').classList.toggle('active', isMonth);
-  document.getElementById('tabRoadmap').classList.toggle('active', !isMonth);
-  document.getElementById('tabMonth').setAttribute('aria-current', isMonth ? 'page' : 'false');
-  document.getElementById('tabRoadmap').setAttribute('aria-current', !isMonth ? 'page' : 'false');
-  document.getElementById('pageTitle').textContent = isMonth ? '2027 고정비' : '2027 로드맵';
+  const titles = { assets: '내 자산', month: '2027 고정비', roadmap: '2027 로드맵' };
+  document.getElementById('pageTitle').textContent = titles[tab] || '내 자산';
+
+  ['assets', 'month', 'roadmap'].forEach(t => {
+    const cap = t.charAt(0).toUpperCase() + t.slice(1);
+    const active = t === tab;
+    document.getElementById(`view${cap}`).classList.toggle('active', active);
+    const btn = document.getElementById(`tab${cap}`);
+    btn.classList.toggle('active', active);
+    btn.setAttribute('aria-current', active ? 'page' : 'false');
+  });
   saveState();
 }
 
-// ─── Month Navigation with Apple Slide Transition ───
+function closeAllSheets() {
+  document.body.classList.remove('sheet-open');
+  document.getElementById('sheetBackdrop').classList.remove('open');
+  ['settingsSheet', 'accountSheet', 'scanSheet'].forEach(id => document.getElementById(id).classList.remove('open'));
+}
+
+function openSheetById(id) {
+  closeAllSheets();
+  document.body.classList.add('sheet-open');
+  document.getElementById('sheetBackdrop').classList.add('open');
+  document.getElementById(id).classList.add('open');
+}
+
+function openSettingsSheet(focusAi = false) {
+  const m = state.month;
+  const ov = getMonthOverride(m);
+  const defInc = getDefaultIncome(m);
+
+  document.getElementById('settingsTitle').textContent = '설정 · 급여 · 환율';
+  document.getElementById('monthOverrideHeading').textContent = `${m}월 임시 조정 · 카드값 (CAD)`;
+  document.getElementById('fxInput').value = state.fxRate;
+  document.getElementById('promoMonthSelect').value = String(state.promoMonth);
+  document.getElementById('payPreInput').value = state.payPre;
+  document.getElementById('payPostInput').value = state.payPost;
+  document.getElementById('incomeDefaultHint').textContent = `자동 계산: ${fmtCAD(defInc)}`;
+  document.getElementById('incomeInput').value = ov.income !== undefined ? ov.income : '';
+  document.getElementById('incomeInput').placeholder = defInc.toFixed(2);
+  document.getElementById('amexInput').value = ov.amex || '';
+  document.getElementById('tdInput').value = ov.td || '';
+  document.getElementById('extraInput').value = ov.extra || '';
+  document.getElementById('geminiKeyInput').value = state.geminiApiKey || '';
+
+  openSheetById('settingsSheet');
+  if (focusAi) {
+    setTimeout(() => {
+      const el = document.getElementById('geminiKeyInput');
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      el.focus();
+    }, 380);
+  }
+}
+
+function syncSettingsInputs() {
+  const m = state.month;
+  const fxVal = parseFloat(document.getElementById('fxInput').value);
+  if (fxVal && fxVal > 500 && fxVal < 2000 && fxVal !== state.fxRate) {
+    state.fxRate = Number(fxVal.toFixed(2));
+    state.fxSource = 'manual';
+  }
+  const promoVal = parseInt(document.getElementById('promoMonthSelect').value, 10);
+  if (promoVal >= 1 && promoVal <= 13) state.promoMonth = promoVal;
+
+  const preVal = parseFloat(document.getElementById('payPreInput').value);
+  if (preVal && preVal > 0) state.payPre = Number(preVal.toFixed(2));
+  const postVal = parseFloat(document.getElementById('payPostInput').value);
+  if (postVal && postVal > 0) state.payPost = Number(postVal.toFixed(2));
+
+  const defInc = getDefaultIncome(m);
+  document.getElementById('incomeDefaultHint').textContent = `자동 계산: ${fmtCAD(defInc)}`;
+  document.getElementById('incomeInput').placeholder = defInc.toFixed(2);
+
+  const incRaw = document.getElementById('incomeInput').value.trim();
+  state.monthOverrides[m] = {
+    income: incRaw === '' ? undefined : parseFloat(incRaw),
+    amex: parseFloat(document.getElementById('amexInput').value) || 0,
+    td: parseFloat(document.getElementById('tdInput').value) || 0,
+    extra: parseFloat(document.getElementById('extraInput').value) || 0
+  };
+  state.geminiApiKey = document.getElementById('geminiKeyInput').value.trim();
+  saveState();
+  renderAll();
+}
+
+// ─── Quick Account Edit Sheet ───
+function openAccountSheet(id) {
+  const def = ACCOUNT_DEFS.find(x => x.id === id);
+  if (!def) return;
+  editingAccountId = id;
+  document.getElementById('acctSheetTitle').textContent = def.name;
+  document.getElementById('acctFieldLabel').textContent = def.currency === 'KRW' ? '대출 잔액 (원)' : '현재 잔액 (CAD)';
+  document.getElementById('acctFieldHint').textContent = def.sub;
+  const inp = document.getElementById('acctAmountInput');
+  inp.step = def.currency === 'KRW' ? '1' : '0.01';
+  inp.value = state.assets[id] ?? 0;
+  document.getElementById('acctLastUpdated').textContent = state.assets.updatedAt ? `최근 수정: ${state.assets.updatedAt}` : '';
+  openSheetById('accountSheet');
+  setTimeout(() => { inp.focus(); inp.select(); }, 340);
+}
+
+function saveAccountEdit() {
+  if (!editingAccountId) return;
+  const val = parseFloat(document.getElementById('acctAmountInput').value);
+  if (!isNaN(val) && val >= 0) {
+    state.assets[editingAccountId] = editingAccountId === 'loanKrw' ? Math.round(val) : Number(val.toFixed(2));
+    state.assets.updatedAt = new Date().toLocaleDateString('ko-KR');
+    saveState();
+    renderAll();
+    if (navigator.vibrate) navigator.vibrate(10);
+    showToast('계좌 잔액 업데이트 완료');
+  }
+  closeAllSheets();
+}
+
+// ═══════════════════════════════════════════════════════════════
+// Hybrid Screenshot Scanner (Gemini Vision AI OR Free Local OCR)
+// ═══════════════════════════════════════════════════════════════
+const SCAN_FIELDS = [
+  { key: 'fhsa',        el: 'scanFhsa' },
+  { key: 'tfsa',        el: 'scanTfsa' },
+  { key: 'wsRrsp',      el: 'scanWsRrsp' },
+  { key: 'sunlifeRrsp', el: 'scanSunlife' },
+  { key: 'cibc',        el: 'scanCibc' },
+  { key: 'loanKrw',     el: 'scanLoan' }
+];
+
+function resetScanInputs() {
+  SCAN_FIELDS.forEach(f => {
+    const el = document.getElementById(f.el);
+    el.value = '';
+    el.classList.remove('detected');
+  });
+}
+
+function fillScanResults(resultObj) {
+  let count = 0;
+  SCAN_FIELDS.forEach(f => {
+    const v = resultObj[f.key];
+    const el = document.getElementById(f.el);
+    if (v !== null && v !== undefined && !isNaN(v) && Number(v) >= 0) {
+      el.value = f.key === 'loanKrw' ? Math.round(Number(v)) : Number(v).toFixed(2);
+      el.classList.add('detected');
+      count++;
+    }
+  });
+  return count;
+}
+
+function compressImageToBase64(file, maxDim = 1280) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        let { width, height } = img;
+        if (width > maxDim || height > maxDim) {
+          const scale = maxDim / Math.max(width, height);
+          width = Math.round(width * scale);
+          height = Math.round(height * scale);
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+        resolve({ dataUrl, base64: dataUrl.split(',')[1] });
+      };
+      img.onerror = reject;
+      img.src = reader.result;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+async function scanWithGemini(base64, apiKey) {
+  const models = ['gemini-2.5-flash-lite', 'gemini-3.5-flash-lite', 'gemini-2.5-flash'];
+  const prompt = `Extract financial account balances visible in this mobile app screenshot.
+Return ONLY a valid JSON object with these exact keys (use numeric value if clearly shown, or null if NOT present in this screenshot):
+{
+  "fhsa": number or null (Wealthsimple FHSA balance in CAD),
+  "tfsa": number or null (Wealthsimple TFSA balance in CAD),
+  "wsRrsp": number or null (Wealthsimple RRSP balance in CAD),
+  "sunlifeRrsp": number or null (Sun Life Group RRSP / Pension balance in CAD),
+  "cibc": number or null (CIBC Chequing cash balance in CAD),
+  "loanKrw": number or null (Korean bank loan remaining balance in KRW integer, e.g. 13766647)
+}
+Important: Only populate fields actually visible in this screenshot. Do not confuse Sun Life RRSP with Wealthsimple RRSP. Return raw JSON only.`;
+
+  let lastErr = '';
+  for (const model of models) {
+    try {
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }, { inlineData: { mimeType: 'image/jpeg', data: base64 } }] }],
+          generationConfig: { temperature: 0, responseMimeType: 'application/json' }
+        })
+      });
+      if (!res.ok) { lastErr = `HTTP ${res.status}`; continue; }
+      const data = await res.json();
+      const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      const jsonMatch = text.match(/\{[\s\S]*\}/);
+      if (jsonMatch) return JSON.parse(jsonMatch[0]);
+    } catch (e) { lastErr = e.message; }
+  }
+  throw new Error(lastErr || 'Gemini API 호출 실패');
+}
+
+function loadTesseractScript() {
+  if (window.Tesseract) return Promise.resolve();
+  return new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+    s.onload = resolve;
+    s.onerror = () => reject(new Error('OCR 엔진 로드 실패'));
+    document.head.appendChild(s);
+  });
+}
+
+function parseOcrText(rawText) {
+  const out = {};
+  const text = rawText.replace(/\r/g, '\n');
+  const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
+  const fullLower = text.toLowerCase();
+  const isSunlife = /sun\s*life|sunlife|group\s*rrsp|pension/i.test(text);
+  const isCibc = /cibc|chequing|smart\s*account/i.test(text);
+
+  function extractDollarNear(idx) {
+    const windowStr = lines.slice(idx, Math.min(lines.length, idx + 4)).join(' ');
+    const m = windowStr.match(/\$\s*([0-9]{1,3}(?:,[0-9]{3})*(?:\.[0-9]{2})|[0-9]+(?:\.[0-9]{2}))/);
+    return m ? parseFloat(m[1].replace(/,/g, '')) : null;
+  }
+
+  lines.forEach((line, idx) => {
+    if (/\bfhsa\b/i.test(line) && out.fhsa === undefined) {
+      const v = extractDollarNear(idx);
+      if (v !== null) out.fhsa = v;
+    }
+    if (/\btfsa\b/i.test(line) && out.tfsa === undefined) {
+      const v = extractDollarNear(idx);
+      if (v !== null) out.tfsa = v;
+    }
+    if (/\brrsp\b/i.test(line)) {
+      const v = extractDollarNear(idx);
+      if (v !== null) {
+        if (isSunlife && out.sunlifeRrsp === undefined) out.sunlifeRrsp = v;
+        else if (!isSunlife && out.wsRrsp === undefined) out.wsRrsp = v;
+      }
+    }
+    if ((/chequing|cibc/i.test(line) || isCibc) && out.cibc === undefined && /chequing|smart|balance|cad/i.test(line)) {
+      const v = extractDollarNear(idx);
+      if (v !== null) out.cibc = v;
+    }
+  });
+
+  // Fallback for Sunlife total balance if RRSP line didn't pair
+  if (isSunlife && out.sunlifeRrsp === undefined) {
+    const m = text.match(/\$\s*([0-9]{1,3}(?:,[0-9]{3})*\.[0-9]{2})/);
+    if (m) out.sunlifeRrsp = parseFloat(m[1].replace(/,/g, ''));
+  }
+
+  // Korean Loan remaining balance (7-8 digits like 13,766,647 or 14,000,000)
+  const krwMatches = [...text.matchAll(/([0-9]{1,2},[0-9]{3},[0-9]{3})/g)]
+    .map(m => parseInt(m[1].replace(/,/g, ''), 10))
+    .filter(n => n >= 100000 && n <= 20000000);
+  if (krwMatches.length && (/14,000,000|prime|loan|원|잔액/i.test(fullLower) || krwMatches.some(n => n >= 1000000))) {
+    // Pick the smallest multi-million balance if both principal (14M) and remaining (13.7M) appear
+    const bigs = krwMatches.filter(n => n >= 500000);
+    if (bigs.length) out.loanKrw = Math.min(...bigs);
+  }
+
+  return out;
+}
+
+async function handleScreenshotFiles(files) {
+  if (!files || !files.length) return;
+  resetScanInputs();
+  openSheetById('scanSheet');
+
+  const spinner = document.getElementById('scanSpinner');
+  const titleEl = document.getElementById('scanStatusTitle');
+  const descEl  = document.getElementById('scanStatusDesc');
+  const thumb   = document.getElementById('scanThumb');
+
+  spinner.style.display = 'block';
+  const useGemini = Boolean(state.geminiApiKey);
+  titleEl.textContent = useGemini ? `Gemini AI 분석 중 (${files.length}장)…` : `로컬 OCR 분석 중 (${files.length}장)…`;
+  descEl.textContent  = useGemini ? '1~2초 소요 · 계좌 잔액 자동 추출 중' : '최초 1회 엔진 로드 후 폰 내부에서 무료 인식';
+
+  const merged = {};
+  let firstDataUrl = '';
+
+  try {
+    for (let i = 0; i < files.length; i++) {
+      const { dataUrl, base64 } = await compressImageToBase64(files[i]);
+      if (!firstDataUrl) { firstDataUrl = dataUrl; thumb.src = dataUrl; }
+
+      let parsed = {};
+      if (useGemini) {
+        parsed = await scanWithGemini(base64, state.geminiApiKey);
+      } else {
+        await loadTesseractScript();
+        const res = await window.Tesseract.recognize(dataUrl, 'eng', {
+          logger: m => {
+            if (m.status === 'recognizing text') {
+              descEl.textContent = `폰 내부 인식 중… ${Math.round((m.progress || 0) * 100)}%`;
+            }
+          }
+        });
+        parsed = parseOcrText(res?.data?.text || '');
+      }
+
+      Object.entries(parsed || {}).forEach(([k, v]) => {
+        if (v !== null && v !== undefined && !isNaN(v)) merged[k] = Number(v);
+      });
+    }
+
+    spinner.style.display = 'none';
+    const found = fillScanResults(merged);
+    if (found > 0) {
+      titleEl.textContent = `${found}개 계좌 인식 완료!`;
+      descEl.textContent  = '초록색 숫자를 확인한 뒤 [자산에 반영]을 눌러주세요';
+      if (navigator.vibrate) navigator.vibrate(12);
+    } else {
+      titleEl.textContent = '자동 인식 항목 없음';
+      descEl.textContent  = '아래 칸에 직접 입력하시거나 설정에서 무료 Gemini 키를 연결해 보세요';
+    }
+  } catch (err) {
+    spinner.style.display = 'none';
+    titleEl.textContent = '인식 중 오류 발생';
+    descEl.textContent  = `${err.message || '이미지를 다시 선택하거나 직접 입력해 주세요'}`;
+  }
+}
+
+function applyScannedAssets() {
+  let updated = 0;
+  SCAN_FIELDS.forEach(f => {
+    const raw = document.getElementById(f.el).value.trim();
+    if (raw !== '' && !isNaN(raw)) {
+      const n = parseFloat(raw);
+      if (n >= 0) {
+        state.assets[f.key] = f.key === 'loanKrw' ? Math.round(n) : Number(n.toFixed(2));
+        updated++;
+      }
+    }
+  });
+  if (updated > 0) {
+    state.assets.updatedAt = new Date().toLocaleDateString('ko-KR');
+    saveState();
+    renderAll();
+    if (navigator.vibrate) navigator.vibrate(12);
+    showToast(`${updated}개 계좌 자산에 반영 완료!`);
+  }
+  closeAllSheets();
+}
+
+// ─── Month Navigation ───
 function changeMonth(delta) {
   const next = state.month + delta;
   if (next < 1 || next > 12) return;
@@ -2416,83 +2514,21 @@ function changeMonth(delta) {
   renderAll();
 }
 
-// ─── iOS Bottom Sheet Controls ───
-function openSheet() {
-  const m = state.month;
-  const ov = getMonthOverride(m);
-  const defInc = getDefaultIncome(m);
-
-  document.getElementById('sheetTitle').textContent = `${m}월 설정 · 급여 · 환율`;
-  document.getElementById('fxInput').value = state.fxRate;
-  document.getElementById('promoMonthSelect').value = String(state.promoMonth);
-  document.getElementById('payPreInput').value = state.payPre;
-  document.getElementById('payPostInput').value = state.payPost;
-
-  document.getElementById('incomeDefaultHint').textContent = `자동 계산: ${fmtCAD(defInc)}`;
-  document.getElementById('incomeInput').value = ov.income !== undefined ? ov.income : '';
-  document.getElementById('incomeInput').placeholder = defInc.toFixed(2);
-  document.getElementById('amexInput').value = ov.amex || '';
-  document.getElementById('tdInput').value = ov.td || '';
-  document.getElementById('extraInput').value = ov.extra || '';
-
-  document.body.classList.add('sheet-open');
-  document.getElementById('sheetBackdrop').classList.add('open');
-  document.getElementById('editSheet').classList.add('open');
-}
-
-function closeSheet() {
-  document.body.classList.remove('sheet-open');
-  document.getElementById('sheetBackdrop').classList.remove('open');
-  document.getElementById('editSheet').classList.remove('open');
-}
-
-function syncSheetInputs() {
-  const m = state.month;
-  const fxVal = parseFloat(document.getElementById('fxInput').value);
-  if (fxVal && fxVal > 500 && fxVal < 2000 && fxVal !== state.fxRate) {
-    state.fxRate = Number(fxVal.toFixed(2));
-    state.fxSource = 'manual';
-  }
-
-  const promoVal = parseInt(document.getElementById('promoMonthSelect').value, 10);
-  if (promoVal >= 1 && promoVal <= 13) state.promoMonth = promoVal;
-
-  const preVal = parseFloat(document.getElementById('payPreInput').value);
-  if (preVal && preVal > 0) state.payPre = Number(preVal.toFixed(2));
-
-  const postVal = parseFloat(document.getElementById('payPostInput').value);
-  if (postVal && postVal > 0) state.payPost = Number(postVal.toFixed(2));
-
-  const defInc = getDefaultIncome(m);
-  document.getElementById('incomeDefaultHint').textContent = `자동 계산: ${fmtCAD(defInc)}`;
-  document.getElementById('incomeInput').placeholder = defInc.toFixed(2);
-
-  const incRaw = document.getElementById('incomeInput').value.trim();
-  const amexRaw = parseFloat(document.getElementById('amexInput').value) || 0;
-  const tdRaw = parseFloat(document.getElementById('tdInput').value) || 0;
-  const extraRaw = parseFloat(document.getElementById('extraInput').value) || 0;
-
-  state.monthOverrides[m] = {
-    income: incRaw === '' ? undefined : parseFloat(incRaw),
-    amex: amexRaw,
-    td: tdRaw,
-    extra: extraRaw
-  };
-  saveState();
-  renderAll();
-}
-
 function renderAll() {
   updateFXHeader();
+  renderAssets();
   renderMonth();
   renderRoadmap();
 }
 
 // ─── Event Wiring ───
+document.getElementById('tabAssets').addEventListener('click', () => { switchTab('assets'); renderAssets(); });
+document.getElementById('tabMonth').addEventListener('click', () => { switchTab('month'); renderMonth(); });
+document.getElementById('tabRoadmap').addEventListener('click', () => { switchTab('roadmap'); renderRoadmap(); });
+document.getElementById('goMonthQuickBtn').addEventListener('click', () => { switchTab('month'); renderMonth(); });
+
 document.getElementById('prevMonthBtn').addEventListener('click', () => changeMonth(-1));
 document.getElementById('nextMonthBtn').addEventListener('click', () => changeMonth(1));
-document.getElementById('tabMonth').addEventListener('click', () => switchTab('month'));
-document.getElementById('tabRoadmap').addEventListener('click', () => { switchTab('roadmap'); renderRoadmap(); });
 
 document.querySelectorAll('.seg-btn').forEach(btn => {
   btn.addEventListener('click', () => {
@@ -2509,45 +2545,56 @@ document.getElementById('themeBtn').addEventListener('click', () => {
   applyTheme();
 });
 
-document.getElementById('openSheetBtn').addEventListener('click', openSheet);
-document.getElementById('heroEditBtn').addEventListener('click', openSheet);
-document.getElementById('closeSheetBtn').addEventListener('click', closeSheet);
-document.getElementById('sheetBackdrop').addEventListener('click', closeSheet);
-document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
+document.getElementById('openSettingsBtn').addEventListener('click', () => openSettingsSheet(false));
+document.getElementById('heroEditBtn').addEventListener('click', () => openSettingsSheet(false));
+document.getElementById('openAiKeyBtn').addEventListener('click', () => openSettingsSheet(true));
+document.getElementById('sheetBackdrop').addEventListener('click', closeAllSheets);
+document.querySelectorAll('[data-close-sheet]').forEach(b => b.addEventListener('click', closeAllSheets));
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeAllSheets(); });
 
-['fxInput', 'payPreInput', 'payPostInput', 'incomeInput', 'amexInput', 'tdInput', 'extraInput'].forEach(id => {
-  document.getElementById(id).addEventListener('input', syncSheetInputs);
+['fxInput', 'payPreInput', 'payPostInput', 'incomeInput', 'amexInput', 'tdInput', 'extraInput', 'geminiKeyInput'].forEach(id => {
+  document.getElementById(id).addEventListener('input', syncSettingsInputs);
 });
-document.getElementById('promoMonthSelect').addEventListener('change', syncSheetInputs);
-
+document.getElementById('promoMonthSelect').addEventListener('change', syncSettingsInputs);
 document.getElementById('refreshFxBtn').addEventListener('click', () => fetchLiveFX(true));
+
+document.getElementById('saveAccountBtn').addEventListener('click', saveAccountEdit);
+document.getElementById('acctAmountInput').addEventListener('keydown', e => { if (e.key === 'Enter') saveAccountEdit(); });
+
+const fileInput = document.getElementById('screenshotInput');
+document.getElementById('scanTriggerBtn').addEventListener('click', () => { fileInput.value = ''; fileInput.click(); });
+document.getElementById('rescanBtn').addEventListener('click', () => { fileInput.value = ''; fileInput.click(); });
+fileInput.addEventListener('change', e => handleScreenshotFiles(e.target.files));
+document.getElementById('applyScanBtn').addEventListener('click', applyScannedAssets);
 
 document.getElementById('resetMonthCheckBtn').addEventListener('click', () => {
   const prefix = `2027-${pad2(state.month)}-`;
   Object.keys(state.checked).forEach(k => { if (k.startsWith(prefix)) delete state.checked[k]; });
   saveState();
   renderMonth();
-  showToast(`${state.month}월 체크 내역 초기화`);
+  showToast(`${state.month}월 체크 초기화`);
 });
 
 document.getElementById('resetMonthInputsBtn').addEventListener('click', () => {
   delete state.monthOverrides[state.month];
   saveState();
-  openSheet();
+  openSettingsSheet(false);
   renderAll();
-  showToast(`${state.month}월 임시값 기본 복원`);
+  showToast(`${state.month}월 임시값 복원`);
 });
 
 document.getElementById('clearAllDataBtn').addEventListener('click', () => {
-  if (!confirm('저장된 모든 체크 내역과 설정을 초기화할까요?')) return;
+  if (!confirm('저장된 자산·체크·설정을 모두 초기값으로 되돌릴까요?')) return;
   localStorage.removeItem(STORAGE_KEY);
   state.checked = {};
   state.monthOverrides = {};
   state.promoMonth = 3;
   state.payPre = 1766.13;
   state.payPost = 2095.53;
+  state.geminiApiKey = '';
+  state.assets = { ...DEFAULT_ASSETS };
   state.fxSource = 'default';
-  closeSheet();
+  closeAllSheets();
   renderAll();
   fetchLiveFX(false);
   showToast('전체 데이터 초기화 완료');
@@ -2556,7 +2603,7 @@ document.getElementById('clearAllDataBtn').addEventListener('click', () => {
 // ─── Boot ───
 loadState();
 applyTheme();
-switchTab(state.tab || 'month');
+switchTab(state.tab || 'assets');
 renderAll();
 if (state.fxSource !== 'manual') fetchLiveFX(false);
 </script>
