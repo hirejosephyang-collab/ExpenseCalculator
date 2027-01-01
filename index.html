@@ -1,858 +1,2491 @@
 <!DOCTYPE html>
-<html lang="ko" data-theme="light">
+<html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#5b6cff">
-<title>고정비 계산기</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="2027 재정">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="description" content="2027년 개인 고정비·급여일·한국 송금·대출 완납 및 FHSA 로드맵 트래커">
+<title>2027 재정 · 고정비 계산기</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230071e3'/%3E%3Cpath d='M18 40l10-10 7 7 11-13M38 24h8v8' stroke='%23fff' stroke-width='4.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
+/* ═══════════════════════════════════════════════════════════════
+   Apple Human Interface Guidelines × ui-ux-pro-max Design System
+   ═══════════════════════════════════════════════════════════════ */
 :root {
-  --space-1: 0.25rem;
-  --space-2: 0.5rem;
-  --space-3: 0.75rem;
-  --space-4: 1rem;
-  --space-5: 1.25rem;
-  --space-6: 1.5rem;
-  --space-8: 2rem;
+  /* Typography */
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
 
-  --text-xs: clamp(0.75rem, 0.7rem + 0.25vw, 0.8rem);
-  --text-sm: clamp(0.8rem, 0.75rem + 0.25vw, 0.875rem);
-  --text-base: clamp(0.9rem, 0.85rem + 0.25vw, 1rem);
-  --text-lg: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
-  --text-xl: clamp(1.2rem, 1.1rem + 0.5vw, 1.5rem);
+  /* 4/8pt Spacing Rhythm */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
 
-  --radius-sm: 0.5rem;
-  --radius-md: 0.75rem;
-  --radius-lg: 1rem;
-  --radius-xl: 1.25rem;
-  --radius-2xl: 1.5rem;
-  --radius-full: 9999px;
+  /* Apple Radii */
+  --r-sm: 10px;
+  --r-md: 14px;
+  --r-lg: 18px;
+  --r-xl: 22px;
+  --r-pill: 9999px;
 
-  --transition: 180ms cubic-bezier(0.16, 1, 0.3, 1);
+  /* Apple Spring & Motion Curves */
+  --ease-ios: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-spring: cubic-bezier(0.22, 1.24, 0.36, 1);
+  --ease-out: cubic-bezier(0.2, 0.9, 0.3, 1);
+  --t-press: 100ms;
+  --t-fast: 180ms;
+  --t-sheet-in: 360ms;
+  --t-sheet-out: 240ms;
+  --t-view: 280ms;
+
+  /* Safe areas */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --tabbar-h: 64px;
 }
 
-[data-theme="light"] {
-  --bg: #f2f3f7;
+/* Light Mode — Apple System Grouped Palette (WCAG AA 4.5:1+ verified) */
+:root, [data-theme="light"] {
+  --bg: #f2f2f7;
   --surface: #ffffff;
-  --surface-2: #f8f9fc;
-  --border: rgba(0,0,0,0.08);
-  --text: #111827;
-  --text-muted: #6b7280;
-  --text-faint: #9ca3af;
-  --accent: #5b6cff;
-  --accent-hover: #4757ee;
-  --accent-light: #eef0ff;
-  --shadow-sm: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
-  --shadow-md: 0 4px 12px rgba(0,0,0,0.08), 0 2px 4px rgba(0,0,0,0.04);
-  --shadow-lg: 0 10px 24px rgba(0,0,0,0.1), 0 4px 8px rgba(0,0,0,0.04);
-  --success-bg: #dcfce7; --success-text: #166534;
-  --warning-bg: #fef3c7; --warning-text: #92400e;
-  --error-bg: #fee2e2; --error-text: #991b1b;
-  --info-bg: #dbeafe; --info-text: #1e40af;
-  --purple-bg: #f3e8ff; --purple-text: #7c3aed;
+  --surface-elevated: #ffffff;
+  --surface-subtle: #f5f5f7;
+  --fill-primary: rgba(120, 120, 128, 0.12);
+  --fill-secondary: rgba(120, 120, 128, 0.08);
+  --fill-pressed: rgba(0, 0, 0, 0.055);
+  --separator: rgba(60, 60, 67, 0.12);
+  --separator-strong: rgba(60, 60, 67, 0.18);
+  --glass: rgba(242, 242, 247, 0.78);
+  --glass-card: rgba(255, 255, 255, 0.84);
+  --scrim: rgba(0, 0, 0, 0.36);
+
+  --text-1: #1d1d1f;
+  --text-2: #515154;   /* >= 7.5:1 on white */
+  --text-3: #636366;   /* >= 5.7:1 on white */
+
+  --blue: #0071e3;
+  --blue-soft: rgba(0, 113, 227, 0.11);
+  --green: #1e8e3e;
+  --green-soft: rgba(30, 142, 62, 0.12);
+  --orange: #c96a00;
+  --orange-soft: rgba(255, 149, 0, 0.14);
+  --red: #d70015;
+  --red-soft: rgba(255, 59, 48, 0.12);
+  --teal: #0b7a8c;
+  --teal-soft: rgba(11, 122, 140, 0.11);
+
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.04), 0 4px 16px rgba(0, 0, 0, 0.035);
+  --shadow-float: 0 8px 32px rgba(0, 0, 0, 0.12), 0 1px 3px rgba(0, 0, 0, 0.06);
+  --shadow-pill: 0 1px 4px rgba(0, 0, 0, 0.12), 0 0.5px 1px rgba(0, 0, 0, 0.08);
 }
 
+/* Dark Mode — Apple True OLED Palette (WCAG AA 4.5:1+ verified) */
 [data-theme="dark"] {
-  --bg: #111318;
-  --surface: #1c1e26;
-  --surface-2: #23262f;
-  --border: rgba(255,255,255,0.07);
-  --text: #e5e7ef;
-  --text-muted: #8b8fa8;
-  --text-faint: #555970;
-  --accent: #7b8cff;
-  --accent-hover: #6070ff;
-  --accent-light: #1e2240;
-  --shadow-sm: 0 1px 3px rgba(0,0,0,0.3);
-  --shadow-md: 0 4px 12px rgba(0,0,0,0.4);
-  --shadow-lg: 0 10px 24px rgba(0,0,0,0.5);
-  --success-bg: #14532d; --success-text: #86efac;
-  --warning-bg: #78350f; --warning-text: #fde68a;
-  --error-bg: #7f1d1d; --error-text: #fca5a5;
-  --info-bg: #1e3a5f; --info-text: #93c5fd;
-  --purple-bg: #3b1f6e; --purple-text: #d8b4fe;
+  --bg: #000000;
+  --surface: #1c1c1e;
+  --surface-elevated: #2c2c2e;
+  --surface-subtle: #141416;
+  --fill-primary: rgba(120, 120, 128, 0.28);
+  --fill-secondary: rgba(120, 120, 128, 0.18);
+  --fill-pressed: rgba(255, 255, 255, 0.08);
+  --separator: rgba(255, 255, 255, 0.1);
+  --separator-strong: rgba(255, 255, 255, 0.16);
+  --glass: rgba(18, 18, 20, 0.78);
+  --glass-card: rgba(28, 28, 30, 0.86);
+  --scrim: rgba(0, 0, 0, 0.62);
+
+  --text-1: #f5f5f7;
+  --text-2: #b0b0b5;   /* >= 8.2:1 on #1c1c1e */
+  --text-3: #98989d;   /* >= 6.1:1 on #1c1c1e */
+
+  --blue: #0a84ff;
+  --blue-soft: rgba(10, 132, 255, 0.18);
+  --green: #30d158;
+  --green-soft: rgba(48, 209, 88, 0.16);
+  --orange: #ff9f0a;
+  --orange-soft: rgba(255, 159, 10, 0.18);
+  --red: #ff453a;
+  --red-soft: rgba(255, 69, 58, 0.18);
+  --teal: #5ac8fa;
+  --teal-soft: rgba(90, 200, 250, 0.16);
+
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 4px 18px rgba(0, 0, 0, 0.36);
+  --shadow-float: 0 12px 36px rgba(0, 0, 0, 0.65), 0 0 0 0.5px rgba(255, 255, 255, 0.12);
+  --shadow-pill: 0 2px 6px rgba(0, 0, 0, 0.45);
 }
 
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
 
 html {
+  font-size: 16px;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  scroll-behavior: smooth;
+  text-size-adjust: 100%;
+  overscroll-behavior-y: contain;
 }
 
 body {
-  font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
-  font-size: var(--text-base);
+  font-family: var(--font-sans);
   background: var(--bg);
-  color: var(--text);
+  color: var(--text-1);
+  line-height: 1.45;
   min-height: 100dvh;
-  padding: var(--space-4);
-  transition: background var(--transition), color var(--transition);
+  transition: background 240ms var(--ease-ios), color 240ms var(--ease-ios);
+  overflow-x: hidden;
 }
 
-/* ─── Layout ─── */
-.container {
-  max-width: 520px;
+button, input {
+  font-family: inherit;
+  touch-action: manipulation;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  background: none;
+  color: inherit;
+}
+
+button:focus-visible, input:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+/* ─── App Shell (iOS Sheet background scale effect) ─── */
+.app-shell {
+  min-height: 100dvh;
+  transition: transform var(--t-sheet-in) var(--ease-ios), border-radius var(--t-sheet-in) var(--ease-ios), opacity var(--t-sheet-in) var(--ease-ios);
+  transform-origin: top center;
+  padding-bottom: calc(var(--tabbar-h) + var(--safe-bottom) + 28px);
+}
+
+body.sheet-open {
+  overflow: hidden;
+}
+
+body.sheet-open .app-shell {
+  transform: scale(0.965);
+  border-radius: 20px;
+  opacity: 0.88;
+}
+
+/* ─── Sticky iOS Glass Header ─── */
+.top-bar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  padding-top: calc(var(--safe-top) + 10px);
+  padding-bottom: 10px;
+  background: var(--glass);
+  -webkit-backdrop-filter: saturate(180%) blur(22px);
+  backdrop-filter: saturate(180%) blur(22px);
+  border-bottom: 0.5px solid var(--separator);
+  transition: background 240ms var(--ease-ios);
+}
+
+.top-bar-inner {
+  max-width: 560px;
   margin: 0 auto;
-}
-
-/* ─── Header ─── */
-.header {
+  padding: 0 var(--sp-4);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: var(--space-4) 0 var(--space-5);
+  gap: var(--sp-2);
 }
 
-.header-title {
-  font-size: var(--text-xl);
-  font-weight: 800;
-  color: var(--text);
-}
-
-.header-sub {
-  font-size: var(--text-xs);
-  color: var(--text-muted);
-  margin-top: 2px;
-}
-
-.theme-btn {
-  width: 40px;
-  height: 40px;
-  border-radius: var(--radius-full);
-  border: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--text-muted);
+.brand-wrap {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  box-shadow: var(--shadow-sm);
-  transition: all var(--transition);
-  font-size: 1.1rem;
-}
-.theme-btn:hover { background: var(--accent-light); color: var(--accent); }
-
-/* ─── Card ─── */
-.card {
-  background: var(--surface);
-  border-radius: var(--radius-2xl);
-  padding: var(--space-5);
-  margin-bottom: var(--space-4);
-  box-shadow: var(--shadow-md);
-  border: 1px solid var(--border);
-}
-
-/* ─── Input section ─── */
-.input-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-3);
-  margin-bottom: var(--space-3);
-}
-
-.input-full { grid-column: 1 / -1; }
-
-.field label {
-  display: block;
-  font-size: var(--text-xs);
-  font-weight: 600;
-  color: var(--text-muted);
-  margin-bottom: var(--space-1);
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
-}
-
-.field input {
-  width: 100%;
-  padding: 0.7rem var(--space-3);
-  border-radius: var(--radius-lg);
-  border: 1.5px solid var(--border);
-  background: var(--surface-2);
-  color: var(--text);
-  font-size: var(--text-sm);
-  font-family: inherit;
-  font-weight: 500;
-  transition: all var(--transition);
-  outline: none;
-}
-
-.field input, .field select, .field textarea {
-  width: 100%;
-  max-width: 100%;
+  flex-direction: column;
   min-width: 0;
 }
 
-.field input[type="date"] {
-  display: block;
-  width: 100%;
-  max-width: 100%;
-  min-height: 56px;
+.top-kicker {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-3);
+  letter-spacing: 0.02em;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.live-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--green);
+  flex-shrink: 0;
+}
+
+.live-dot.loading {
+  background: var(--orange);
+  animation: pulseDot 1s ease-in-out infinite;
+}
+
+@keyframes pulseDot {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+.top-title {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
   line-height: 1.2;
-  padding-right: 16px;
-  -webkit-appearance: none;
-  appearance: none;
 }
 
-.field input[type="date"]::-webkit-date-and-time-value {
-  text-align: left;
-}
-
-.field input[type="date"]::-webkit-calendar-picker-indicator {
-  opacity: 1;
-  margin: 0;
-}
-
-.field input:focus {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent) 15%, transparent);
-}
-
-/* ─── Toggle buttons ─── */
-.toggle-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-3);
-}
-
-.toggle-btn {
+.top-actions {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: var(--space-2);
-  padding: 0.65rem;
-  border-radius: var(--radius-lg);
-  border: 1.5px solid var(--border);
-  background: var(--surface-2);
-  color: var(--text-muted);
-  font-size: var(--text-sm);
-  font-weight: 600;
-  font-family: inherit;
-  cursor: pointer;
-  transition: all var(--transition);
+  gap: var(--sp-2);
 }
 
-.toggle-btn.on {
-  border-color: var(--accent);
-  background: var(--accent-light);
-  color: var(--accent);
-}
-
-.toggle-btn .dot {
-  width: 8px;
-  height: 8px;
-  border-radius: var(--radius-full);
-  background: var(--border);
-  transition: all var(--transition);
-}
-
-.toggle-btn.on .dot {
-  background: var(--accent);
-}
-
-/* ─── KPI ─── */
-.kpis {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: var(--space-3);
-  margin-bottom: var(--space-4);
-}
-
-.kpi {
+.icon-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--r-pill);
   background: var(--surface);
-  border-radius: var(--radius-xl);
-  padding: var(--space-4) var(--space-3);
-  text-align: center;
-  box-shadow: var(--shadow-sm);
-  border: 1px solid var(--border);
+  border: 0.5px solid var(--separator);
+  color: var(--text-1);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow-card);
+  transition: transform var(--t-press) var(--ease-ios), background var(--t-fast) var(--ease-ios), opacity var(--t-press) ease;
 }
 
-.kpi-sub {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-3);
-  margin-bottom: var(--space-4);
+.icon-btn:active {
+  transform: scale(0.92);
+  background: var(--fill-pressed);
 }
 
-.kpi-sub .kpi { padding: var(--space-3); }
-
-.kpi small {
-  font-size: var(--text-xs);
-  color: var(--text-muted);
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  display: block;
-  margin-bottom: var(--space-1);
+.icon-btn.primary-tint {
+  background: var(--blue-soft);
+  border-color: transparent;
+  color: var(--blue);
 }
 
-.kpi strong {
-  display: block;
-  font-size: var(--text-lg);
-  font-weight: 800;
-  color: var(--text);
-  font-variant-numeric: tabular-nums;
+.icon-btn svg, .btn-pill svg {
+  width: 20px;
+  height: 20px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
-.kpi.highlight strong { color: var(--accent); }
+/* ─── Main Container ─── */
+.container {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: var(--sp-4) var(--sp-4) var(--sp-6);
+}
 
-/* ─── Section header ─── */
-.section-header {
+/* ─── Month Navigator Bar ─── */
+.month-nav {
   display: flex;
+  align-items: center;
   justify-content: space-between;
-  align-items: center;
-  margin-bottom: var(--space-4);
-}
-
-.section-title {
-  font-size: var(--text-base);
-  font-weight: 700;
-  color: var(--text);
-}
-
-.section-count {
-  font-size: var(--text-xs);
-  color: var(--text-muted);
-  background: var(--surface-2);
-  padding: 3px 10px;
-  border-radius: var(--radius-full);
-  font-weight: 600;
-  border: 1px solid var(--border);
-}
-
-/* ─── Item cards ─── */
-.items {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-}
-
-.item {
   background: var(--surface);
-  border-radius: var(--radius-xl);
-  padding: var(--space-4);
-  box-shadow: var(--shadow-sm);
-  border: 1px solid var(--border);
-  display: flex;
+  border-radius: var(--r-lg);
+  padding: 6px;
+  margin-bottom: var(--sp-4);
+  box-shadow: var(--shadow-card);
+  border: 0.5px solid var(--separator);
+}
+
+.month-nav-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+  display: inline-flex;
   align-items: center;
-  gap: var(--space-3);
-  cursor: pointer;
-  transition: all var(--transition);
-  -webkit-tap-highlight-color: transparent;
-  user-select: none;
+  justify-content: center;
+  color: var(--blue);
+  transition: transform var(--t-press) var(--ease-ios), background var(--t-fast) ease, opacity var(--t-fast) ease;
 }
 
-.item:hover { box-shadow: var(--shadow-md); transform: translateY(-1px); }
-.item:active { transform: scale(0.98); box-shadow: var(--shadow-sm); }
-
-.item.done {
-  opacity: 0.55;
-  background: var(--surface-2);
+.month-nav-btn:hover:not(:disabled) {
+  background: var(--fill-secondary);
 }
 
-.check-circle {
-  width: 28px;
-  height: 28px;
-  min-width: 28px;
-  border-radius: var(--radius-full);
-  border: 2px solid var(--border);
+.month-nav-btn:active:not(:disabled) {
+  transform: scale(0.9);
+  background: var(--fill-primary);
+}
+
+.month-nav-btn:disabled {
+  color: var(--text-3);
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.month-nav-btn svg {
+  width: 20px;
+  height: 20px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.month-center {
+  text-align: center;
+  flex: 1;
+  min-width: 0;
+  padding: 0 var(--sp-2);
+}
+
+.month-label {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.8rem;
-  color: transparent;
-  transition: all var(--transition);
-  background: var(--surface-2);
+  gap: 8px;
 }
 
-.item.done .check-circle {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: #fff;
+.month-tag {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: var(--r-pill);
+  background: var(--blue-soft);
+  color: var(--blue);
 }
 
-.item-body { flex: 1; min-width: 0; }
+.month-tag.warn { background: var(--orange-soft); color: var(--orange); }
+.month-tag.done { background: var(--green-soft); color: var(--green); }
 
-.item-name {
-  font-size: var(--text-sm);
-  font-weight: 700;
-  color: var(--text);
-  margin-bottom: 3px;
+.month-sub {
+  font-size: 12px;
+  color: var(--text-3);
+  margin-top: 2px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.item-meta {
-  font-size: var(--text-xs);
-  color: var(--text-muted);
+/* ─── View & Directional Animations ─── */
+.view-panel {
+  display: none;
+}
+
+.view-panel.active {
+  display: block;
+  animation: viewIn var(--t-view) var(--ease-ios) both;
+}
+
+@keyframes viewIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.month-stage.slide-next {
+  animation: slideNext 240ms var(--ease-ios) both;
+}
+
+.month-stage.slide-prev {
+  animation: slidePrev 240ms var(--ease-ios) both;
+}
+
+@keyframes slideNext {
+  from { opacity: 0.35; transform: translateX(14px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes slidePrev {
+  from { opacity: 0.35; transform: translateX(-14px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+/* ─── Hero Summary Card (Apple Wallet Aesthetic) ─── */
+.hero-card {
+  background: var(--surface);
+  border-radius: var(--r-xl);
+  padding: var(--sp-5);
+  margin-bottom: var(--sp-4);
+  box-shadow: var(--shadow-card);
+  border: 0.5px solid var(--separator);
+}
+
+.hero-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-4);
+}
+
+.hero-caption {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-3);
+  margin-bottom: 4px;
+}
+
+.hero-amount {
+  font-size: clamp(2rem, 8vw, 2.45rem);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1.08;
+  color: var(--text-1);
+}
+
+.hero-amount.positive { color: var(--green); }
+.hero-amount.negative { color: var(--red); }
+
+.hero-subline {
+  font-size: 12px;
+  color: var(--text-3);
+  margin-top: 6px;
+}
+
+.edit-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: var(--r-pill);
+  background: var(--fill-secondary);
+  color: var(--blue);
+  font-size: 13px;
+  font-weight: 600;
+  flex-shrink: 0;
+  transition: transform var(--t-press) var(--ease-ios), background var(--t-fast) ease;
+}
+
+.edit-trigger:active {
+  transform: scale(0.94);
+  background: var(--fill-primary);
+}
+
+.edit-trigger svg {
+  width: 15px;
+  height: 15px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Progress bar inside Hero */
+.hero-progress-wrap {
+  margin-bottom: var(--sp-4);
+}
+
+.hero-progress-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  color: var(--text-3);
+  margin-bottom: 6px;
+}
+
+.progress-track {
+  height: 7px;
+  border-radius: var(--r-pill);
+  background: var(--fill-primary);
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: var(--r-pill);
+  background: var(--blue);
+  width: 0%;
+  transition: width 420ms var(--ease-ios);
+}
+
+.progress-fill.green { background: var(--green); }
+.progress-fill.orange { background: var(--orange); }
+
+/* 3-Metric Strip inside Hero */
+.metric-strip {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--sp-2);
+  padding-top: var(--sp-4);
+  border-top: 0.5px solid var(--separator);
+}
+
+.metric-cell {
+  min-width: 0;
+}
+
+.metric-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-3);
+  margin-bottom: 3px;
+}
+
+.metric-val {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-1);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.metric-val.muted { color: var(--text-2); }
+.metric-val.blue { color: var(--blue); }
+
+/* ─── Action Insight Cards (Korea Remittance + Payday/Lease Timing) ─── */
+.insight-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-5);
+}
+
+.insight-card {
+  background: var(--surface);
+  border-radius: var(--r-lg);
+  padding: var(--sp-4);
+  box-shadow: var(--shadow-card);
+  border: 0.5px solid var(--separator);
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-3);
+}
+
+.insight-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
   display: flex;
   align-items: center;
-  gap: var(--space-2);
+  justify-content: center;
+  flex-shrink: 0;
+  background: var(--blue-soft);
+  color: var(--blue);
+}
+
+.insight-icon.warn { background: var(--orange-soft); color: var(--orange); }
+.insight-icon.green { background: var(--green-soft); color: var(--green); }
+.insight-icon.teal { background: var(--teal-soft); color: var(--teal); }
+
+.insight-icon svg {
+  width: 19px;
+  height: 19px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.insight-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.insight-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  margin-bottom: 3px;
+}
+
+.insight-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-1);
+}
+
+.insight-desc {
+  font-size: 12.5px;
+  color: var(--text-2);
+  line-height: 1.45;
+}
+
+.copy-chip {
+  height: 30px;
+  padding: 0 10px;
+  border-radius: var(--r-pill);
+  background: var(--fill-secondary);
+  color: var(--blue);
+  font-size: 12px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  transition: transform var(--t-press) var(--ease-ios), background var(--t-fast) ease;
+}
+
+.copy-chip:active {
+  transform: scale(0.93);
+  background: var(--fill-primary);
+}
+
+.copy-chip.copied {
+  background: var(--green-soft);
+  color: var(--green);
+}
+
+.copy-chip svg {
+  width: 13px;
+  height: 13px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+}
+
+/* ─── Apple Segmented Control (Animated Sliding Thumb) ─── */
+.segmented {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  background: var(--fill-primary);
+  border-radius: 12px;
+  padding: 3px;
+  margin-bottom: var(--sp-4);
+}
+
+.segmented-thumb {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  width: calc((100% - 6px) / 4);
+  background: var(--surface-elevated);
+  border-radius: 9.5px;
+  box-shadow: var(--shadow-pill);
+  transition: transform 280ms var(--ease-ios);
+  pointer-events: none;
+}
+
+.seg-btn {
+  position: relative;
+  z-index: 1;
+  height: 38px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-2);
+  border-radius: 9px;
+  transition: color 180ms ease, transform var(--t-press) var(--ease-ios);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+}
+
+.seg-btn.active {
+  color: var(--text-1);
+}
+
+.seg-btn:active {
+  transform: scale(0.96);
+}
+
+/* ─── Section Header ─── */
+.section-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 0 6px var(--sp-2);
+}
+
+.section-heading {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-3);
+  letter-spacing: -0.01em;
+}
+
+.section-right-btn {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--blue);
+  padding: 4px 6px;
+  border-radius: 8px;
+  transition: opacity var(--t-press) ease, transform var(--t-press) var(--ease-ios);
+}
+
+.section-right-btn:active {
+  opacity: 0.6;
+  transform: scale(0.96);
+}
+
+/* ─── Apple Inset Grouped List ─── */
+.grouped-list {
+  background: var(--surface);
+  border-radius: var(--r-xl);
+  box-shadow: var(--shadow-card);
+  border: 0.5px solid var(--separator);
+  overflow: hidden;
+  margin-bottom: var(--sp-5);
+}
+
+.expense-row {
+  width: 100%;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: 14px var(--sp-4);
+  min-height: 64px;
+  position: relative;
+  transition: background var(--t-press) ease, opacity 220ms var(--ease-ios);
+}
+
+.expense-row + .expense-row::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 56px;
+  right: 0;
+  height: 0.5px;
+  background: var(--separator);
+}
+
+.expense-row:active {
+  background: var(--fill-pressed);
+}
+
+.expense-row.done {
+  opacity: 0.52;
+}
+
+.expense-row.done .row-title {
+  text-decoration: line-through;
+  text-decoration-color: var(--text-3);
+}
+
+.check-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1.8px solid var(--separator-strong);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: transparent;
+  transition: background 200ms var(--ease-ios), border-color 200ms var(--ease-ios), transform 260ms var(--ease-spring);
+}
+
+.expense-row.done .check-btn {
+  background: var(--green);
+  border-color: var(--green);
+  transform: scale(1.04);
+}
+
+.expense-row:active .check-btn {
+  transform: scale(0.86);
+}
+
+.check-svg {
+  width: 14px;
+  height: 14px;
+  stroke: #ffffff;
+  fill: none;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 22;
+  stroke-dashoffset: 22;
+  transition: stroke-dashoffset 240ms var(--ease-ios);
+}
+
+.expense-row.done .check-svg {
+  stroke-dashoffset: 0;
+}
+
+.row-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.row-title-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 3px;
+}
+
+.row-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-1);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pill-tag {
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 1.5px 7px;
+  border-radius: var(--r-pill);
+  flex-shrink: 0;
+  line-height: 1.45;
+}
+
+.pill-ca { background: var(--blue-soft); color: var(--blue); }
+.pill-kr { background: var(--teal-soft); color: var(--teal); }
+.pill-life { background: var(--fill-secondary); color: var(--text-2); }
+.pill-warn { background: var(--orange-soft); color: var(--orange); }
+.pill-free { background: var(--green-soft); color: var(--green); }
+
+.row-meta {
+  font-size: 12px;
+  color: var(--text-3);
+  display: flex;
+  align-items: center;
+  gap: 6px;
   flex-wrap: wrap;
 }
 
-.item-right {
+.row-right {
   text-align: right;
   flex-shrink: 0;
 }
 
-.item-amount {
-  font-size: var(--text-base);
-  font-weight: 800;
-  color: var(--text);
-  font-variant-numeric: tabular-nums;
-  display: block;
-  margin-bottom: 3px;
-}
-
-/* ─── Badge ─── */
-.badge {
-  display: inline-block;
-  padding: 2px 8px;
-  border-radius: var(--radius-full);
-  font-size: var(--text-xs);
+.row-amount {
+  font-size: 15.5px;
   font-weight: 700;
-  line-height: 1.5;
+  color: var(--text-1);
+  display: block;
 }
 
-.badge-joint    { background: var(--info-bg);   color: var(--info-text); }
-.badge-personal { background: var(--purple-bg); color: var(--purple-text); }
-.badge-paid     { background: var(--success-bg);color: var(--success-text); }
-.badge-unpaid   { background: var(--warning-bg);color: var(--warning-text); }
-.badge-variable { background: var(--error-bg);  color: var(--error-text); }
+.row-sub {
+  font-size: 11.5px;
+  color: var(--text-3);
+  display: block;
+  margin-top: 2px;
+}
 
-/* ─── Done/Left split ─── */
-.split {
+.empty-state {
+  text-align: center;
+  padding: var(--sp-8) var(--sp-4);
+  color: var(--text-3);
+  font-size: 14px;
+}
+
+/* ─── Roadmap View (Tab 2) ─── */
+.goal-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: var(--space-4);
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-5);
 }
 
-.split-section .card {
-  margin-bottom: 0;
+.goal-card {
+  background: var(--surface);
+  border-radius: var(--r-lg);
+  padding: var(--sp-4);
+  box-shadow: var(--shadow-card);
+  border: 0.5px solid var(--separator);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--sp-3);
 }
 
-.split-item {
+.goal-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.goal-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-3);
+}
+
+.goal-badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: var(--r-pill);
+  background: var(--blue-soft);
+  color: var(--blue);
+}
+
+.goal-badge.green { background: var(--green-soft); color: var(--green); }
+.goal-badge.orange { background: var(--orange-soft); color: var(--orange); }
+
+.goal-val {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--text-1);
+}
+
+.goal-sub {
+  font-size: 11.5px;
+  color: var(--text-3);
+  margin-top: 2px;
+}
+
+/* Month Timeline rows in Roadmap */
+.roadmap-row {
+  width: 100%;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: 13px var(--sp-4);
+  min-height: 60px;
+  position: relative;
+  transition: background var(--t-press) ease;
+}
+
+.roadmap-row + .roadmap-row::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 62px;
+  right: 0;
+  height: 0.5px;
+  background: var(--separator);
+}
+
+.roadmap-row:active {
+  background: var(--fill-pressed);
+}
+
+.roadmap-row.current {
+  background: var(--blue-soft);
+}
+
+.rm-month-badge {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--fill-secondary);
+  color: var(--text-1);
+  font-size: 13px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.roadmap-row.current .rm-month-badge {
+  background: var(--blue);
+  color: #ffffff;
+}
+
+.rm-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.rm-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-1);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.rm-sub {
+  font-size: 12px;
+  color: var(--text-3);
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rm-right {
+  text-align: right;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.rm-surplus {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--green);
+}
+
+.rm-loan {
+  font-size: 11px;
+  color: var(--text-3);
+}
+
+.chevron {
+  width: 15px;
+  height: 15px;
+  stroke: var(--text-3);
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.6;
+}
+
+/* ─── Bottom iOS Frosted-Glass Tab Bar ─── */
+.tab-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 50;
+  background: var(--glass);
+  -webkit-backdrop-filter: saturate(180%) blur(24px);
+  backdrop-filter: saturate(180%) blur(24px);
+  border-top: 0.5px solid var(--separator);
+  padding-bottom: var(--safe-bottom);
+}
+
+.tab-bar-inner {
+  max-width: 560px;
+  height: var(--tabbar-h);
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 6px var(--sp-4);
+  gap: var(--sp-2);
+}
+
+.tab-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  border-radius: 14px;
+  color: var(--text-3);
+  font-size: 11px;
+  font-weight: 600;
+  transition: color 180ms ease, transform var(--t-press) var(--ease-ios), background 180ms ease;
+}
+
+.tab-btn:active {
+  transform: scale(0.93);
+  background: var(--fill-secondary);
+}
+
+.tab-btn.active {
+  color: var(--blue);
+}
+
+.tab-btn svg {
+  width: 23px;
+  height: 23px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.85;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 280ms var(--ease-spring);
+}
+
+.tab-btn.active svg {
+  transform: scale(1.08);
+}
+
+/* ─── iOS Bottom Sheet Modal (Inputs & Live FX) ─── */
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: var(--scrim);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--t-sheet-out) ease;
+}
+
+.sheet-backdrop.open {
+  opacity: 1;
+  pointer-events: auto;
+  transition: opacity var(--t-sheet-in) var(--ease-ios);
+}
+
+.sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 90;
+  max-width: 560px;
+  margin: 0 auto;
+  background: var(--bg);
+  border-radius: 26px 26px 0 0;
+  box-shadow: var(--shadow-float);
+  padding: 10px var(--sp-5) calc(var(--safe-bottom) + 22px);
+  max-height: 88dvh;
+  overflow-y: auto;
+  transform: translateY(105%);
+  transition: transform var(--t-sheet-out) var(--ease-ios);
+  will-change: transform;
+}
+
+.sheet.open {
+  transform: translateY(0);
+  transition: transform var(--t-sheet-in) var(--ease-ios);
+}
+
+.sheet-grabber {
+  width: 38px;
+  height: 5px;
+  border-radius: var(--r-pill);
+  background: var(--separator-strong);
+  margin: 0 auto 14px;
+}
+
+.sheet-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--sp-4);
+}
+
+.sheet-title {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.sheet-done-btn {
+  height: 36px;
+  padding: 0 14px;
+  border-radius: var(--r-pill);
+  background: var(--blue);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  transition: transform var(--t-press) var(--ease-ios), opacity var(--t-press) ease;
+}
+
+.sheet-done-btn:active {
+  transform: scale(0.94);
+  opacity: 0.85;
+}
+
+.form-group {
+  background: var(--surface);
+  border-radius: var(--r-lg);
+  border: 0.5px solid var(--separator);
+  overflow: hidden;
+  margin-bottom: var(--sp-4);
+}
+
+.form-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding: 12px var(--sp-4);
+  min-height: 54px;
+  position: relative;
+}
+
+.form-row + .form-row::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: var(--sp-4);
+  right: 0;
+  height: 0.5px;
+  background: var(--separator);
+}
+
+.form-row label {
+  font-size: 14.5px;
+  font-weight: 500;
+  color: var(--text-1);
+  flex-shrink: 0;
+}
+
+.form-row small {
+  display: block;
+  font-size: 11.5px;
+  color: var(--text-3);
+  font-weight: 400;
+}
+
+.form-input-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+.form-row input {
+  width: 108px;
+  max-width: 100%;
+  text-align: right;
+  font-size: 16px; /* >= 16px prevents iOS Safari auto-zoom */
+  font-weight: 600;
+  color: var(--blue);
+  background: var(--fill-secondary);
+  border: 1px solid transparent;
+  border-radius: 10px;
+  padding: 7px 10px;
+  font-variant-numeric: tabular-nums;
+  transition: border-color 160ms ease, background 160ms ease;
+}
+
+.form-row input:focus {
+  outline: none;
+  border-color: var(--blue);
+  background: var(--surface);
+}
+
+.fx-refresh-btn {
+  height: 36px;
+  padding: 0 11px;
+  border-radius: 10px;
+  background: var(--blue-soft);
+  color: var(--blue);
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: transform var(--t-press) var(--ease-ios);
+}
+
+.fx-refresh-btn:active {
+  transform: scale(0.93);
+}
+
+.fx-refresh-btn svg {
+  width: 14px;
+  height: 14px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2.2;
+}
+
+.fx-refresh-btn.spinning svg {
+  animation: spin 700ms linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.sheet-footer-actions {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: var(--space-3) 0;
-  border-bottom: 1px solid var(--border);
-  font-size: var(--text-sm);
+  gap: var(--sp-2);
+  padding: 0 4px;
 }
 
-.split-item:last-child { border-bottom: none; }
-
-.split-item-name { color: var(--text); font-weight: 600; }
-.split-item-amount { color: var(--accent); font-weight: 800; font-variant-numeric: tabular-nums; }
-
-.empty {
-  text-align: center;
-  padding: var(--space-6) var(--space-4);
-  color: var(--text-faint);
-  font-size: var(--text-sm);
+.text-action-btn {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-3);
+  padding: 8px 4px;
+  transition: color 150ms ease, transform var(--t-press) var(--ease-ios);
 }
 
-/* ─── Footer ─── */
-.footer {
-  text-align: center;
-  padding: var(--space-6) 0 var(--space-4);
-  color: var(--text-faint);
-  font-size: var(--text-xs);
+.text-action-btn:active {
+  transform: scale(0.95);
+  color: var(--text-1);
 }
 
-/* ─── Responsive ─── */
-@media (max-width: 768px) {
-  body { padding: var(--space-3); }
-  .wrap { gap: var(--space-4); }
-  .card { padding: var(--space-4); border-radius: 24px; }
-  .input-grid { grid-template-columns: 1fr; }
-  .field.span-2 { grid-column: auto; }
-  .toggle-row { grid-template-columns: 1fr; }
-  .kpis { grid-template-columns: 1fr 1fr; }
-  .kpi-sub { grid-template-columns: 1fr; }
-  .split { grid-template-columns: 1fr; }
-  .expense-item { grid-template-columns: 28px 1fr auto; gap: var(--space-3); padding: var(--space-3); }
-  .amount { font-size: 1.05rem; }
-  .meta { gap: 6px; }
-  .pill { padding: 4px 10px; }
-  .field input { min-width: 0; }
+.text-action-btn.danger { color: var(--red); }
+
+/* Toast Feedback */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--tabbar-h) + var(--safe-bottom) + 18px);
+  transform: translate(-50%, 16px) scale(0.96);
+  background: var(--text-1);
+  color: var(--surface);
+  padding: 10px 18px;
+  border-radius: var(--r-pill);
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: var(--shadow-float);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 100;
+  transition: opacity 200ms ease, transform 280ms var(--ease-spring);
+  white-space: nowrap;
 }
 
-@media (max-width: 480px) {
-  .header { align-items: flex-start; }
-  .kpis { grid-template-columns: 1fr; }
-  .expense-item { grid-template-columns: 1fr; }
-  .check { display: none; }
-  .amount-wrap { align-items: flex-start; }
-  .amount-sub { text-align: left; }
+.toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0) scale(1);
 }
 
-@media (max-width: 380px) {
-  .title h1 { font-size: 1.8rem; }
+/* ─── Reduced Motion Support ─── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media (max-width: 390px) {
+  .goal-grid { grid-template-columns: 1fr; }
+  .seg-btn { font-size: 12px; }
+  .metric-val { font-size: 14px; }
 }
 </style>
 </head>
 <body>
 
-<div class="container">
-
-  <!-- Header -->
-  <div class="header">
-    <div>
-      <div class="header-title">💳 고정비</div>
-      <div class="header-sub">전체 부담 기준</div>
-    </div>
-    <button class="theme-btn" id="themeBtn" aria-label="다크모드 전환">🌙</button>
-  </div>
-
-  <!-- Inputs -->
-  <div class="card">
-    <div class="input-grid">
-      <div class="field">
-        <label>선택일</label>
-        <input type="date" id="selDate">
-      </div>
-      <div class="field">
-        <label>월 총수입</label>
-        <input type="number" id="income" step="0.01" placeholder="0.00">
-      </div>
-      <div class="field">
-        <label>AMEX</label>
-        <input type="number" id="amex" step="0.01" placeholder="0.00">
-      </div>
-      <div class="field">
-        <label>TD Visa</label>
-        <input type="number" id="td" step="0.01" placeholder="0.00">
-      </div>
-      <div class="field span-2">
-        <label>DEBT</label>
-        <input type="number" id="debt" step="0.01" placeholder="0.00">
-      </div>
-    </div>
-    <div class="toggle-row">
-      <button class="toggle-btn on" id="toggleJoint" onclick="toggle('joint')">
-        <span class="dot"></span> 공동
-      </button>
-      <button class="toggle-btn on" id="togglePersonal" onclick="toggle('personal')">
-        <span class="dot"></span> 개인
-      </button>
-    </div>
-  </div>
-
-  <!-- KPIs top row -->
-  <div class="kpis">
-    <div class="kpi">
-      <small>Scheduled</small>
-      <strong id="sch">—</strong>
-    </div>
-    <div class="kpi">
-      <small>Paid</small>
-      <strong id="pd">—</strong>
-    </div>
-    <div class="kpi highlight">
-      <small>잔여금</small>
-      <strong id="rem">—</strong>
-    </div>
-  </div>
-
-  <!-- KPIs sub row -->
-  <div class="kpi-sub">
-    <div class="kpi">
-      <small>공동 잔여금</small>
-      <strong id="jt">—</strong>
-    </div>
-    <div class="kpi">
-      <small>개인 잔여금</small>
-      <strong id="per">—</strong>
-    </div>
-  </div>
-
-  <!-- Item list -->
-  <div class="card">
-    <div class="section-header">
-      <span class="section-title">📋 고정비 목록</span>
-      <span class="section-count" id="cnt">0개</span>
-    </div>
-    <div class="items" id="list"></div>
-  </div>
-
-  <!-- Done / Left split -->
-  <div class="split">
-    <div class="split-section">
-      <div class="card">
-        <div class="section-header">
-          <span class="section-title">✅ 완료</span>
-          <span class="section-count" id="dcnt">0개</span>
+<div class="app-shell" id="appShell">
+  <!-- Sticky Apple Glass Header -->
+  <header class="top-bar">
+    <div class="top-bar-inner">
+      <div class="brand-wrap">
+        <div class="top-kicker">
+          <span class="live-dot" id="fxDot" aria-hidden="true"></span>
+          <span id="fxHeaderText">환율 확인 중…</span>
         </div>
-        <div id="done"></div>
+        <h1 class="top-title" id="pageTitle">2027 고정비</h1>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn primary-tint" id="openSheetBtn" aria-label="수입, 카드 및 환율 설정 열기" title="수입 · 카드 · 환율">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>
+        </button>
+        <button class="icon-btn" id="themeBtn" aria-label="라이트·다크 모드 전환" title="테마 전환">
+          <svg id="themeIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
       </div>
     </div>
-    <div class="split-section">
-      <div class="card">
-        <div class="section-header">
-          <span class="section-title">⏳ 남음</span>
-          <span class="section-count" id="lcnt">0개</span>
+  </header>
+
+  <main class="container">
+    <!-- ═══════════════ TAB 1: THIS MONTH ═══════════════ -->
+    <section class="view-panel active" id="viewMonth" aria-label="월별 고정비">
+
+      <!-- Month Navigator -->
+      <nav class="month-nav" aria-label="월 이동">
+        <button class="month-nav-btn" id="prevMonthBtn" aria-label="이전 달">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <div class="month-center">
+          <div class="month-label">
+            <span id="monthTitle">2027년 1월</span>
+            <span class="month-tag" id="monthTag">진급 전</span>
+          </div>
+          <div class="month-sub" id="monthPaySub">급여 1/8 · 1/22 · 리스 1/6 · 1/20</div>
         </div>
-        <div id="left"></div>
+        <button class="month-nav-btn" id="nextMonthBtn" aria-label="다음 달">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+        </button>
+      </nav>
+
+      <div class="month-stage" id="monthStage">
+        <!-- Hero Wallet Card -->
+        <div class="hero-card">
+          <div class="hero-top">
+            <div>
+              <div class="hero-caption" id="heroCaption">이번 달 예상 순잉여금</div>
+              <div class="hero-amount num" id="heroSurplus">$0.00</div>
+              <div class="hero-subline" id="heroSubline">수입 $0.00 − 예정 지출 $0.00</div>
+            </div>
+            <button class="edit-trigger" id="heroEditBtn" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+              수정
+            </button>
+          </div>
+
+          <div class="hero-progress-wrap">
+            <div class="hero-progress-meta">
+              <span id="paidProgressText">납부 완료 0 / 0건</span>
+              <span class="num" id="paidProgressPct">0%</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill green" id="paidProgressBar"></div>
+            </div>
+          </div>
+
+          <div class="metric-strip">
+            <div class="metric-cell">
+              <div class="metric-label">월 총수입</div>
+              <div class="metric-val blue num" id="kpiIncome">$0</div>
+            </div>
+            <div class="metric-cell">
+              <div class="metric-label">완료 지출</div>
+              <div class="metric-val muted num" id="kpiPaid">$0</div>
+            </div>
+            <div class="metric-cell">
+              <div class="metric-label">남은 지출</div>
+              <div class="metric-val num" id="kpiLeft">$0</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Contextual Insights (Korea Remittance + Payday/Lease Timing) -->
+        <div class="insight-stack" id="insightStack"></div>
+
+        <!-- Apple Segmented Filter -->
+        <div class="segmented" role="tablist" aria-label="카테고리 필터">
+          <div class="segmented-thumb" id="segThumb" aria-hidden="true"></div>
+          <button class="seg-btn active" role="tab" aria-selected="true" data-filter="all">전체</button>
+          <button class="seg-btn" role="tab" aria-selected="false" data-filter="ca">캐나다</button>
+          <button class="seg-btn" role="tab" aria-selected="false" data-filter="kr">한국송금</button>
+          <button class="seg-btn" role="tab" aria-selected="false" data-filter="life">생활·카드</button>
+        </div>
+
+        <!-- Expense Checklist -->
+        <div class="section-row">
+          <span class="section-heading" id="listCountLabel">지출 일정 · 0건</span>
+          <button class="section-right-btn" id="resetMonthCheckBtn" type="button">이번 달 체크 초기화</button>
+        </div>
+
+        <div class="grouped-list" id="expenseList"></div>
       </div>
-    </div>
-  </div>
+    </section>
 
-  <div class="footer">고정비 계산기</div>
+    <!-- ═══════════════ TAB 2: 2027 ROADMAP ═══════════════ -->
+    <section class="view-panel" id="viewRoadmap" aria-label="2027 연간 로드맵">
+      <div class="hero-card">
+        <div class="hero-top" style="margin-bottom: var(--sp-3);">
+          <div>
+            <div class="hero-caption">2027년 말 목표 순자산 (차량 지분 포함)</div>
+            <div class="hero-amount positive num">$31,788</div>
+            <div class="hero-subline">순수 금융자산 약 $29,288 · 한국 9.51% 대출 9/17 완납</div>
+          </div>
+        </div>
+        <div class="metric-strip">
+          <div class="metric-cell">
+            <div class="metric-label">비상금+버퍼</div>
+            <div class="metric-val num">$4,022</div>
+          </div>
+          <div class="metric-cell">
+            <div class="metric-label">신규 FHSA</div>
+            <div class="metric-val blue num">$6,234</div>
+          </div>
+          <div class="metric-cell">
+            <div class="metric-label">2028 환급예상</div>
+            <div class="metric-val num" style="color:var(--green)">+$1,848</div>
+          </div>
+        </div>
+      </div>
 
+      <div class="section-row">
+        <span class="section-heading">핵심 마일스톤</span>
+      </div>
+      <div class="goal-grid" id="roadmapGoals"></div>
+
+      <div class="section-row">
+        <span class="section-heading">2027년 1~12월 월별 로드맵 (탭하여 이동)</span>
+      </div>
+      <div class="grouped-list" id="roadmapList"></div>
+    </section>
+  </main>
 </div>
 
+<!-- Sticky iOS Frosted-Glass Bottom Tab Bar -->
+<nav class="tab-bar" aria-label="메인 탭">
+  <div class="tab-bar-inner">
+    <button class="tab-btn active" id="tabMonth" type="button" aria-current="page">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18M9 15l2 2 4-4"/></svg>
+      <span>이번 달</span>
+    </button>
+    <button class="tab-btn" id="tabRoadmap" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>
+      <span>2027 로드맵</span>
+    </button>
+  </div>
+</nav>
+
+<!-- iOS Bottom Sheet for Income, Cards & Live FX -->
+<div class="sheet-backdrop" id="sheetBackdrop"></div>
+<div class="sheet" id="editSheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+  <div class="sheet-grabber" aria-hidden="true"></div>
+  <div class="sheet-header">
+    <h2 class="sheet-title" id="sheetTitle">1월 수입 · 카드 · 환율</h2>
+    <button class="sheet-done-btn" id="closeSheetBtn" type="button">완료</button>
+  </div>
+
+  <div class="section-row" style="padding-top:0">
+    <span class="section-heading">실시간 환율 (CAD → KRW)</span>
+  </div>
+  <div class="form-group">
+    <div class="form-row">
+      <label for="fxInput">
+        적용 환율
+        <small id="fxMetaText">라이브 조회 대기 중</small>
+      </label>
+      <div class="form-input-wrap">
+        <input type="number" id="fxInput" step="0.01" inputmode="decimal" aria-label="CAD 대 KRW 환율">
+        <button class="fx-refresh-btn" id="refreshFxBtn" type="button" aria-label="라이브 환율 새로고침">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+          갱신
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-row">
+    <span class="section-heading">선택 월 수입 & 변동 지출 (CAD)</span>
+  </div>
+  <div class="form-group">
+    <div class="form-row">
+      <label for="incomeInput">
+        월 총수입
+        <small id="incomeDefaultHint">자동 계산됨</small>
+      </label>
+      <div class="form-input-wrap">
+        <input type="number" id="incomeInput" step="0.01" inputmode="decimal" placeholder="자동">
+      </div>
+    </div>
+    <div class="form-row">
+      <label for="amexInput">
+        AMEX 카드값
+        <small>생활비 외 추가 결제분</small>
+      </label>
+      <div class="form-input-wrap">
+        <input type="number" id="amexInput" step="0.01" inputmode="decimal" placeholder="0.00">
+      </div>
+    </div>
+    <div class="form-row">
+      <label for="tdInput">
+        TD Visa 카드값
+        <small>생활비 외 추가 결제분</small>
+      </label>
+      <div class="form-input-wrap">
+        <input type="number" id="tdInput" step="0.01" inputmode="decimal" placeholder="0.00">
+      </div>
+    </div>
+    <div class="form-row">
+      <label for="extraInput">
+        대출 추가상환 / 기타
+        <small>6/25 일시상환 등 별도 지출</small>
+      </label>
+      <div class="form-input-wrap">
+        <input type="number" id="extraInput" step="0.01" inputmode="decimal" placeholder="0.00">
+      </div>
+    </div>
+  </div>
+
+  <div class="sheet-footer-actions">
+    <button class="text-action-btn" id="resetMonthInputsBtn" type="button">이번 달 입력값 기본 복원</button>
+    <button class="text-action-btn danger" id="clearAllDataBtn" type="button">전체 초기화</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
 <script>
-// ─── 다크모드 토글 ───
-const root = document.documentElement;
-let darkMode = false;
+/* ═══════════════════════════════════════════════════════════════
+   2027 Master Financial Engine (Exact 365-Day Schedule + Live FX)
+   ═══════════════════════════════════════════════════════════════ */
+const STORAGE_KEY = 'expense-calc-2027-v2';
+const DEFAULT_FX = 920.65;
 
-document.getElementById('themeBtn').addEventListener('click', () => {
-  darkMode = !darkMode;
-  root.setAttribute('data-theme', darkMode ? 'dark' : 'light');
-  document.getElementById('themeBtn').textContent = darkMode ? '☀️' : '🌙';
-});
+// 2027 Exact Bi-weekly Dates
+const PAYDAY_ANCHOR = new Date(2027, 0, 8);  // Fri Jan 8, 2027
+const LEASE_ANCHOR  = new Date(2027, 0, 6);  // Wed Jan 6, 2027 (2 days before payday!)
 
-// ─── 데이터 ───
-const base = [
-  {id:'rent',    n:'월세',       a:1915,   t:'공동', day:1},
-  {id:'food',    n:'식비',       a:800,    t:'공동', day:1},
-  {id:'phone',   n:'통신',       a:158.20, t:'공동', day:10},
-  {id:'google one', n:'Google One',    a:42.92,  t:'개인', day:10},
-  {id:'netflix', n:'Netflix',    a:9.03,   t:'개인', day:18},
-  {id:'prime',   n:'Amazon',     a:11.29,  t:'개인', day:27},
-  {id:'home',    n:'주택보험',   a:50.58,  t:'공동', day:23},
-  {id:'car',     n:'차량보험',   a:291.65, t:'공동', day:23},
-  {id:'lease1',  n:'차량리스',   a:240.86, t:'공동', cycle:'biweekly', anchor:'2026-04-01'},
-  {id:'amex',    n:'AMEX',       a:0,      t:'개인', day:17, v:true},
-  {id:'td',      n:'TD Visa',    a:0,      t:'개인', day:17, v:true},
-  {id:'debt',    n:'DEBT',       a:0,      t:'개인', day:17, v:true}
-];
+// Verified 2027 Shinhan PRIME플러스론3 (14,000,000 KRW, 9.51%, 60m Equal Principal)
+// Originated 2026-12-22 -> Fee-free from 2027-06-22 -> Lump sum 2027-06-25 -> Paid off 2027-09-17
+const SHINHAN_PLAN = {
+  1: { krw: 320107, note: '1회차 (원금 233,353 + 24일 이자)', endLoan: 13766647 },
+  2: { krw: 344526, note: '2회차 (원금균등)', endLoan: 13533314 },
+  3: { krw: 332063, note: '3회차 (원금균등)', endLoan: 13299981 },
+  4: { krw: 340757, note: '4회차 (원금균등)', endLoan: 13066648 },
+  5: { krw: 335468, note: '5회차 (5/15 토→5/17 출금)', endLoan: 12833315 },
+  6: { krw: 336988, note: '6회차 · 6/22 수수료 0% 개시!', endLoan: 5213923, lumpCad: 8064 },
+  7: { krw: 240100, note: '7회차 (일시상환 후 이자 급감)', endLoan: 3615312, lumpCad: 1514 },
+  8: { krw: 239200, note: '8회차 (원금균등)', endLoan: 1602596, lumpCad: 1952 },
+  9: { krw: 236500, note: '9회차 · 9/17 전액 완납!', endLoan: 0, lumpCad: 1495 }
+};
 
-let checked = new Map(); // key → true
-let showJoint    = true;
-let showPersonal = true;
+const KR_CANCER_KRW = 103520; // 21st
+const KR_POST_KRW   = 15710;  // 25th
+const KR_JAN_EXISTING = 10000; // Existing KRW balance in Jan
 
-const STORAGE_KEY = 'gojungbi-state-v1';
+// Monthly 2027 metadata (Synced with verified 365-day simulation)
+const MONTH_META = {
+  1:  { tag: '진급 전', tagType: '',       action: '현금 $1,766 출발 · 1~2월 렌트 $0 · 비상금 $3,000 돌파!',       taxRefund: 0,    eiBonus: 0,  carDown: 0,   fhsaPlan: 0,    endCash: 3308 },
+  2:  { tag: '진급 전', tagType: '',       action: '2월 렌트 $0 · 3월 이사 목돈($1,860) 확보 완료',               taxRefund: 0,    eiBonus: 0,  carDown: 0,   fhsaPlan: 0,    endCash: 4812 },
+  3:  { tag: '진급 · 3리스', tagType: 'warn', action: '3/1 룸렌트 이사($1,860) · $75k 진급 · 3회 리스 주의!',      taxRefund: 0,    eiBonus: 0,  carDown: 0,   fhsaPlan: 0,    endCash: 4887 },
+  4:  { tag: '3회 급여 ★', tagType: 'done',   action: '4/30 3번째 급여 + 세금환급($1,050) → CBIL 파킹 집중',       taxRefund: 1050, eiBonus: 0,  carDown: 0,   fhsaPlan: 0,    endCash: 9419 },
+  5:  { tag: '파킹 집중', tagType: '',        action: '5월분 한국 송금은 4/30 또는 5/12 전 미리 송금 추천',        taxRefund: 0,    eiBonus: 0,  carDown: 0,   fhsaPlan: 0,    endCash: 10812 },
+  6:  { tag: '6/22 수수료 0%', tagType: 'done', action: '6/25(금) 파킹 약 $8,064 신한 대출 첫 대규모 일시상환!',   taxRefund: 0,    eiBonus: 0,  carDown: 0,   fhsaPlan: 0,    endCash: 4139 },
+  7:  { tag: '대출 추격', tagType: '',        action: '추가 ~$1,514 상환 + 코나 사전 인스펙션 예약',               taxRefund: 0,    eiBonus: 0,  carDown: 0,   fhsaPlan: 0,    endCash: 4122 },
+  8:  { tag: '대출 추격', tagType: '',        action: '추가 ~$1,952 상환 · 대출 잔액 160만 원대로 축소',           taxRefund: 0,    eiBonus: 0,  carDown: 0,   fhsaPlan: 0,    endCash: 3667 },
+  9:  { tag: '완납 · 3리스', tagType: 'done', action: '9/17(금) 신한 대출 100% 완납! (3회 리스 날짜 체크)',        taxRefund: 0,    eiBonus: 0,  carDown: 0,   fhsaPlan: 14,   endCash: 3417 },
+  10: { tag: '3회 급여 · 차교체', tagType: 'done', action: 'TFSA $1,734 + $766 = $2,500 다운페이 + FHSA $2,354',  taxRefund: 0,    eiBonus: 0,  carDown: 766, fhsaPlan: 2354, endCash: 4150 },
+  11: { tag: 'FHSA 집중', tagType: 'done',    action: '새 AWD Open Loan(격주 ~$224) 시작 + FHSA $1,802',          taxRefund: 0,    eiBonus: 0,  carDown: 0,   fhsaPlan: 1802, endCash: 4139 },
+  12: { tag: '연말 결산', tagType: 'done',    action: 'EI 상한 +$34 · FHSA 누적 ~$6,234 달성 (2028 환급 $1,848)', taxRefund: 0,    eiBonus: 34, carDown: 0,   fhsaPlan: 1942, endCash: 4022 }
+};
 
-function saveState() {
-  const state = {
-    selDate: document.getElementById('selDate')?.value || '',
-    income: document.getElementById('income')?.value || '',
-    amex: document.getElementById('amex')?.value || '',
-    td: document.getElementById('td')?.value || '',
-    debt: document.getElementById('debt')?.value || '',
-    showJoint,
-    showPersonal,
-    darkMode,
-    checked: Array.from(checked.keys())
-  };
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+// ─── App State ───
+let state = {
+  month: clampMonth(new Date()),
+  tab: 'month',
+  filter: 'all',
+  theme: 'auto', // 'auto' | 'light' | 'dark'
+  fxRate: DEFAULT_FX,
+  fxUpdatedAt: '',
+  fxSource: 'default', // 'live' | 'manual' | 'default'
+  checked: {},         // { [itemKey]: true }
+  monthOverrides: {}   // { [month]: { income?: number, amex?: number, td?: number, extra?: number } }
+};
+
+function clampMonth(date) {
+  return date.getFullYear() === 2027 ? (date.getMonth() + 1) : 1;
 }
 
 function loadState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return false;
-    const state = JSON.parse(raw);
-    if (state.selDate) document.getElementById('selDate').value = state.selDate;
-    if (state.income !== undefined) document.getElementById('income').value = state.income;
-    if (state.amex !== undefined) document.getElementById('amex').value = state.amex;
-    if (state.td !== undefined) document.getElementById('td').value = state.td;
-    if (state.debt !== undefined) document.getElementById('debt').value = state.debt;
-    if (typeof state.showJoint === 'boolean') showJoint = state.showJoint;
-    if (typeof state.showPersonal === 'boolean') showPersonal = state.showPersonal;
-    if (typeof state.darkMode === 'boolean') darkMode = state.darkMode;
-    checked = new Map((state.checked || []).map(k => [k, true]));
-    document.getElementById('toggleJoint').classList.toggle('on', showJoint);
-    document.getElementById('togglePersonal').classList.toggle('on', showPersonal);
-    root.setAttribute('data-theme', darkMode ? 'dark' : 'light');
-    document.getElementById('themeBtn').textContent = darkMode ? '☀️' : '🌙';
-    return true;
-  } catch (e) {
-    return false;
-  }
-}
-
-// ─── 유틸 ───
-function fmt(v) {
-  return new Intl.NumberFormat('en-CA', {style:'currency', currency:'CAD', minimumFractionDigits:2}).format(v || 0);
-}
-
-function pad2(n) {
-  return String(n).padStart(2, '0');
-}
-
-function parseLocalDate(yyyyMMdd) {
-  const [y, m, d] = yyyyMMdd.split('-').map(Number);
-  return new Date(y, m - 1, d);
-}
-
-function formatLocalYMD(date) {
-  return `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}`;
-}
-
-function formatMMDD(date) {
-  return `${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}`;
-}
-
-// ─── 데이터 생성 ───
-function gen() {
-  const sel = document.getElementById('selDate').value;
-  if (!sel) return [];
-
-  const selected = parseLocalDate(sel);
-  const year = selected.getFullYear();
-  const month = selected.getMonth();
-
-  const monthStart = new Date(year, month, 1);
-  const monthEnd = new Date(year, month + 1, 0);
-
-  const amexVal = parseFloat(document.getElementById('amex').value) || 0;
-  const tdVal   = parseFloat(document.getElementById('td').value)   || 0;
-  const debtVal = parseFloat(document.getElementById('debt').value) || 0;
-
-  const out = [];
-
-  base.forEach(x => {
-    let val = x.a;
-    if (x.id === 'amex') val = amexVal;
-    if (x.id === 'td')   val = tdVal;
-    if (x.id === 'debt') val = debtVal;
-
-    if (x.cycle === 'biweekly') {
-      let dt = parseLocalDate(x.anchor);
-
-      while (dt <= monthEnd) {
-        if (dt >= monthStart) {
-          const ymd = formatLocalYMD(dt);
-          out.push({
-            ...x,
-            a: val,
-            d: formatMMDD(dt),
-            key: `${x.id}_${ymd}`
-          });
-        }
-        dt.setDate(dt.getDate() + 14);
-      }
-    } else {
-      const dt = new Date(year, month, x.day);
-      const ymd = formatLocalYMD(dt);
-      out.push({
-        ...x,
-        a: val,
-        d: formatMMDD(dt),
-        key: `${x.id}_${ymd}`
-      });
+    if (!raw) return;
+    const saved = JSON.parse(raw);
+    if (saved && typeof saved === 'object') {
+      state = { ...state, ...saved };
+      if (!state.month || state.month < 1 || state.month > 12) state.month = 1;
+      if (!state.checked) state.checked = {};
+      if (!state.monthOverrides) state.monthOverrides = {};
     }
+  } catch (e) {}
+}
+
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+}
+
+// ─── Date & Currency Helpers ───
+function pad2(n) { return String(n).padStart(2, '0'); }
+
+function fmtCAD(v) {
+  const sign = v < 0 ? '-' : '';
+  return sign + '$' + Math.abs(v || 0).toLocaleString('en-CA', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function fmtCADShort(v) {
+  const sign = v < 0 ? '-' : '';
+  return sign + '$' + Math.round(Math.abs(v || 0)).toLocaleString('en-CA');
+}
+
+function fmtKRW(v) {
+  return '₩' + Math.round(v || 0).toLocaleString('ko-KR');
+}
+
+function getBiweeklyDatesInMonth(anchorDate, month1to12) {
+  const start = new Date(2027, month1to12 - 1, 1);
+  const end = new Date(2027, month1to12, 0);
+  const res = [];
+  const d = new Date(anchorDate.getTime());
+  while (d <= end) {
+    if (d >= start) res.push(new Date(d.getTime()));
+    d.setDate(d.getDate() + 14);
+  }
+  return res;
+}
+
+function getDefaultIncome(m) {
+  const pays = getBiweeklyDatesInMonth(PAYDAY_ANCHOR, m);
+  const perPay = m <= 2 ? 1766.13 : 2095.53;
+  const meta = MONTH_META[m];
+  return Number((pays.length * perPay + meta.taxRefund + meta.eiBonus).toFixed(2));
+}
+
+function getMonthOverride(m) {
+  return state.monthOverrides[m] || {};
+}
+
+function getEffectiveIncome(m) {
+  const ov = getMonthOverride(m);
+  return (ov.income !== undefined && ov.income !== '' && !isNaN(ov.income))
+    ? Number(ov.income)
+    : getDefaultIncome(m);
+}
+
+// ─── Generate Month Items (Sorted by Day) ───
+function buildMonthItems(m) {
+  const fx = state.fxRate > 0 ? state.fxRate : DEFAULT_FX;
+  const pays = getBiweeklyDatesInMonth(PAYDAY_ANCHOR, m);
+  const leases = getBiweeklyDatesInMonth(LEASE_ANCHOR, m);
+  const ov = getMonthOverride(m);
+  const items = [];
+
+  // 1. Rent (1st of month)
+  if (m <= 2) {
+    items.push({
+      key: `2027-${pad2(m)}-rent`,
+      day: 1,
+      dateLabel: `${pad2(m)}-01`,
+      title: '월세 (기납부 완료)',
+      sub: '2월 말까지 선납 완료 · 추가 부담 없음',
+      amount: 0,
+      cat: 'ca',
+      pill: '선납완료',
+      pillClass: 'pill-free',
+      autoDone: true
+    });
+  } else if (m === 3) {
+    items.push({
+      key: `2027-03-rent`,
+      day: 1,
+      dateLabel: '03-01',
+      title: '룸렌트 입주 (보증금+이사)',
+      sub: '월세 $780 + 보증금 $780 + 이사비 $300',
+      amount: 1860,
+      cat: 'ca',
+      pill: '이사달',
+      pillClass: 'pill-warn'
+    });
+  } else {
+    items.push({
+      key: `2027-${pad2(m)}-rent`,
+      day: 1,
+      dateLabel: `${pad2(m)}-01`,
+      title: '룸렌트 (올인)',
+      sub: '매월 1일 e-Transfer',
+      amount: 780,
+      cat: 'ca',
+      pill: '캐나다',
+      pillClass: 'pill-ca'
+    });
+  }
+
+  // 2. Car Lease / Open Loan (Bi-weekly Wednesdays)
+  leases.forEach((dt, i) => {
+    const isNewCar = m >= 11;
+    const isTriple = leases.length === 3 && i === 2;
+    items.push({
+      key: `2027-${pad2(m)}-car-${dt.getDate()}`,
+      day: dt.getDate(),
+      dateLabel: `${pad2(m)}-${pad2(dt.getDate())}(수)`,
+      title: isNewCar ? `새 AWD 할부 #${i + 1}` : `차량리스 (코나) #${i + 1}`,
+      sub: isTriple ? '3회 출금 달! 급여 2일 전 CIBC 잔고 확인' : '격주 수요일 출금 (급여 2일 전)',
+      amount: isNewCar ? 224.00 : 240.86,
+      cat: 'ca',
+      pill: isTriple ? '3회차 주의' : '격주 수',
+      pillClass: isTriple ? 'pill-warn' : 'pill-ca'
+    });
   });
 
-  return out;
-}
+  // 3. Living Budget ($300 on 1st & 2nd payday only)
+  pays.slice(0, 2).forEach((dt, i) => {
+    items.push({
+      key: `2027-${pad2(m)}-living-${i + 1}`,
+      day: dt.getDate(),
+      dateLabel: `${pad2(m)}-${pad2(dt.getDate())}(금)`,
+      title: `생활비 ${i + 1}차 (식비·주유·기타)`,
+      sub: '2주 예산 $300 분리',
+      amount: 300,
+      cat: 'life',
+      pill: '생활비',
+      pillClass: 'pill-life'
+    });
+  });
 
-// ─── 렌더 ───
-function render() {
-  const all  = gen();
-  const data = all.filter(x => (showJoint && x.t === '공동') || (showPersonal && x.t === '개인'));
+  // 4. Phone (10th)
+  items.push({
+    key: `2027-${pad2(m)}-phone`,
+    day: 10,
+    dateLabel: `${pad2(m)}-10`,
+    title: '통신비',
+    sub: '월 $80 기준',
+    amount: 80,
+    cat: 'ca',
+    pill: '캐나다',
+    pillClass: 'pill-ca'
+  });
 
-  const done = data.filter(x => checked.has(x.key));
-  const left = data.filter(x => !checked.has(x.key));
-  const sum  = arr => arr.reduce((t, x) => t + x.a, 0);
-
-  // KPIs
-  const incomeVal = parseFloat(document.getElementById('income').value) || 0;
-  const scheduled = sum(data);
-  const paid = sum(done);
-  const leftCost = sum(left);
-  const sharedRemaining = sum(left.filter(x => x.t === '공동'));
-  const personalRemaining = sum(left.filter(x => x.t === '개인'));
-  const incomeBasedRemaining = incomeVal > 0 ? Math.abs(leftCost - incomeVal) : leftCost;
-
-  document.getElementById('sch').textContent = fmt(scheduled);
-  document.getElementById('pd').textContent  = fmt(paid);
-  document.getElementById('rem').textContent = fmt(incomeBasedRemaining);
-  document.getElementById('jt').textContent  = fmt(sharedRemaining);
-  document.getElementById('per').textContent = fmt(personalRemaining);
-  document.getElementById('cnt').textContent = `${data.length}개`;
-  saveState();
-  document.getElementById('dcnt').textContent = `${done.length}개`;
-  document.getElementById('lcnt').textContent = `${left.length}개`;
-
-  // Item list
-  document.getElementById('list').innerHTML = data.map(x => {
-    const c   = checked.has(x.key);
-    const st  = c ? 'paid' : (x.v && x.a === 0 ? 'variable' : 'unpaid');
-    const stLabel = c ? '완료' : (x.v && x.a === 0 ? '미입력' : '예정');
-    const typeClass = x.t === '공동' ? 'badge-joint' : 'badge-personal';
-    return `<div class="item ${c ? 'done' : ''}" onclick="toggleItem('${x.key}')">
-      <div class="check-circle">${c ? '✓' : ''}</div>
-      <div class="item-body">
-        <div class="item-name">${x.n}</div>
-        <div class="item-meta">
-          <span>${x.d}</span>
-          <span class="badge ${typeClass}">${x.t}</span>
-          <span class="badge badge-${st}">${stLabel}</span>
-        </div>
-      </div>
-      <div class="item-right">
-        <span class="item-amount">${fmt(x.a)}</span>
-        <span style="font-size:var(--text-xs);color:var(--text-faint)">${x.cycle === 'biweekly' ? '격주' : '월'}</span>
-      </div>
-    </div>`;
-  }).join('');
-
-  // Done list
-  document.getElementById('done').innerHTML = done.length
-    ? done.map(x => `<div class="split-item">
-        <span class="split-item-name">${x.n}</span>
-        <span class="split-item-amount">${fmt(x.a)}</span>
-      </div>`).join('')
-    : '<div class="empty">없음</div>';
-
-  // Left list
-  document.getElementById('left').innerHTML = left.length
-    ? left.map(x => `<div class="split-item">
-        <span class="split-item-name">${x.n}</span>
-        <span class="split-item-amount">${fmt(x.a)}</span>
-      </div>`).join('')
-    : '<div class="empty">모두 완료!</div>';
-}
-
-function toggleItem(key) {
-  checked.has(key) ? checked.delete(key) : checked.set(key, true);
-  render();
-}
-
-function toggle(type) {
-  if (type === 'joint') {
-    showJoint = !showJoint;
-    document.getElementById('toggleJoint').classList.toggle('on', showJoint);
-  } else {
-    showPersonal = !showPersonal;
-    document.getElementById('togglePersonal').classList.toggle('on', showPersonal);
+  // 5. Shinhan Loan (15th, Jan–Sep)
+  const loanInfo = SHINHAN_PLAN[m];
+  if (loanInfo) {
+    const netKrw = m === 1 ? Math.max(0, loanInfo.krw - KR_JAN_EXISTING) : loanInfo.krw;
+    items.push({
+      key: `2027-${pad2(m)}-shinhan`,
+      day: 15,
+      dateLabel: `${pad2(m)}-15`,
+      title: '신한은행 대출 (9.51%)',
+      sub: m === 1 ? `${loanInfo.note} · 잔고 ₩10,000 차감` : loanInfo.note,
+      amount: Number((netKrw / fx).toFixed(2)),
+      krw: loanInfo.krw,
+      cat: 'kr',
+      pill: '한국송금',
+      pillClass: 'pill-kr'
+    });
   }
-  render();
+
+  // 6. Netflix (18th)
+  items.push({
+    key: `2027-${pad2(m)}-netflix`,
+    day: 18,
+    dateLabel: `${pad2(m)}-18`,
+    title: 'Netflix',
+    sub: '구독 자동결제',
+    amount: 9.03,
+    cat: 'ca',
+    pill: '구독',
+    pillClass: 'pill-ca'
+  });
+
+  // 7. Korean Cancer Insurance (21st)
+  items.push({
+    key: `2027-${pad2(m)}-krcancer`,
+    day: 21,
+    dateLabel: `${pad2(m)}-21`,
+    title: '한국 암보험',
+    sub: `${fmtKRW(KR_CANCER_KRW)} · 매월 21일`,
+    amount: Number((KR_CANCER_KRW / fx).toFixed(2)),
+    krw: KR_CANCER_KRW,
+    cat: 'kr',
+    pill: '한국송금',
+    pillClass: 'pill-kr'
+  });
+
+  // 8. Auto & Home Insurance (23rd)
+  items.push({
+    key: `2027-${pad2(m)}-carins`,
+    day: 23,
+    dateLabel: `${pad2(m)}-23`,
+    title: '차량보험',
+    sub: '매월 23일 자동이체',
+    amount: 291.65,
+    cat: 'ca',
+    pill: '캐나다',
+    pillClass: 'pill-ca'
+  });
+  items.push({
+    key: `2027-${pad2(m)}-homeins`,
+    day: 23,
+    dateLabel: `${pad2(m)}-23`,
+    title: '주택보험',
+    sub: '매월 23일 자동이체 (번들 유지)',
+    amount: 50.58,
+    cat: 'ca',
+    pill: '캐나다',
+    pillClass: 'pill-ca'
+  });
+
+  // 9. Korean Post Office Insurance (25th)
+  items.push({
+    key: `2027-${pad2(m)}-krpost`,
+    day: 25,
+    dateLabel: `${pad2(m)}-25`,
+    title: '우체국 보험',
+    sub: `${fmtKRW(KR_POST_KRW)} · 매월 25일`,
+    amount: Number((KR_POST_KRW / fx).toFixed(2)),
+    krw: KR_POST_KRW,
+    cat: 'kr',
+    pill: '한국송금',
+    pillClass: 'pill-kr'
+  });
+
+  // 10. Amazon (27th)
+  items.push({
+    key: `2027-${pad2(m)}-amazon`,
+    day: 27,
+    dateLabel: `${pad2(m)}-27`,
+    title: 'Amazon',
+    sub: '구독 자동결제',
+    amount: 11.29,
+    cat: 'ca',
+    pill: '구독',
+    pillClass: 'pill-ca'
+  });
+
+  // 11. Optional Variable Inputs (AMEX, TD, Extra)
+  const amex = Number(ov.amex) || 0;
+  const td   = Number(ov.td) || 0;
+  const extra = Number(ov.extra) || 0;
+
+  if (amex > 0) {
+    items.push({
+      key: `2027-${pad2(m)}-amex`,
+      day: 17,
+      dateLabel: `${pad2(m)}-17`,
+      title: 'AMEX 카드 (추가분)',
+      sub: '변동 입력 항목',
+      amount: amex,
+      cat: 'life',
+      pill: '카드',
+      pillClass: 'pill-life'
+    });
+  }
+  if (td > 0) {
+    items.push({
+      key: `2027-${pad2(m)}-td`,
+      day: 17,
+      dateLabel: `${pad2(m)}-17`,
+      title: 'TD Visa (추가분)',
+      sub: '변동 입력 항목',
+      amount: td,
+      cat: 'life',
+      pill: '카드',
+      pillClass: 'pill-life'
+    });
+  }
+  if (extra > 0) {
+    items.push({
+      key: `2027-${pad2(m)}-extra`,
+      day: 28,
+      dateLabel: `${pad2(m)}-28`,
+      title: '추가 상환 / 기타 지출',
+      sub: '변동 입력 항목',
+      amount: extra,
+      cat: 'life',
+      pill: '추가',
+      pillClass: 'pill-warn'
+    });
+  }
+
+  return items.sort((a, b) => a.day - b.day || a.title.localeCompare(b.title));
 }
 
-// ─── 이벤트 연결 ───
-['selDate', 'income', 'amex', 'td', 'debt'].forEach(id => {
-  document.getElementById(id).addEventListener('input', render);
+function isItemDone(item) {
+  if (state.checked[item.key] !== undefined) return !!state.checked[item.key];
+  return !!item.autoDone;
+}
+
+// ─── Live Exchange Rate Fetcher ───
+async function fetchLiveFX(showNotice = false) {
+  const dot = document.getElementById('fxDot');
+  const btn = document.getElementById('refreshFxBtn');
+  dot.classList.add('loading');
+  btn.classList.add('spinning');
+
+  let rate = null;
+  let dateStr = '';
+
+  try {
+    const res = await fetch('https://open.er-api.com/v6/latest/CAD', { cache: 'no-store' });
+    if (res.ok) {
+      const data = await res.json();
+      if (data?.rates?.KRW) {
+        rate = Number(data.rates.KRW);
+        dateStr = new Date().toLocaleDateString('ko-KR', { month: 'numeric', day: 'numeric' });
+      }
+    }
+  } catch (e) {}
+
+  if (!rate) {
+    try {
+      const res2 = await fetch('https://api.frankfurter.dev/v1/latest?base=CAD&symbols=KRW', { cache: 'no-store' });
+      if (res2.ok) {
+        const data2 = await res2.json();
+        if (data2?.rates?.KRW) {
+          rate = Number(data2.rates.KRW);
+          dateStr = data2.date || '';
+        }
+      }
+    } catch (e) {}
+  }
+
+  dot.classList.remove('loading');
+  btn.classList.remove('spinning');
+
+  if (rate && rate > 500 && rate < 2000) {
+    state.fxRate = Number(rate.toFixed(2));
+    state.fxUpdatedAt = dateStr;
+    state.fxSource = 'live';
+    saveState();
+    renderAll();
+    if (showNotice) showToast(`라이브 환율 갱신: ₩${state.fxRate.toLocaleString('ko-KR')}`);
+  } else {
+    updateFXHeader();
+    if (showNotice) showToast('오프라인 상태 · 저장된 환율 유지');
+  }
+}
+
+function updateFXHeader() {
+  const label = state.fxSource === 'manual'
+    ? `수동 환율 ₩${state.fxRate.toLocaleString('ko-KR')}/CAD`
+    : `라이브 ₩${state.fxRate.toLocaleString('ko-KR')}/CAD${state.fxUpdatedAt ? ` · ${state.fxUpdatedAt}` : ''}`;
+  document.getElementById('fxHeaderText').textContent = label;
+  const meta = document.getElementById('fxMetaText');
+  if (meta) {
+    meta.textContent = state.fxSource === 'manual'
+      ? '직접 입력한 환율 적용 중'
+      : `실시간 자동 수신${state.fxUpdatedAt ? ` (${state.fxUpdatedAt} 기준)` : ''}`;
+  }
+}
+
+// ─── Theme Management (Auto System + Manual Toggle) ───
+const prefersDark = window.matchMedia('(prefers-color-scheme: dark)');
+
+function applyTheme() {
+  const effective = state.theme === 'auto' ? (prefersDark.matches ? 'dark' : 'light') : state.theme;
+  document.documentElement.setAttribute('data-theme', effective);
+  const icon = document.getElementById('themeIcon');
+  if (effective === 'dark') {
+    icon.innerHTML = '<circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>';
+  } else {
+    icon.innerHTML = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+  }
+}
+
+prefersDark.addEventListener('change', () => {
+  if (state.theme === 'auto') applyTheme();
 });
 
-// ─── 초기화 ───
-if (!loadState()) {
-  const now = new Date();
-  document.getElementById('selDate').value = formatLocalYMD(now);
+// ─── Toast Helper ───
+let toastTimer = null;
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2000);
 }
-render();
+
+// ─── Render Month View ───
+function renderMonth() {
+  const m = state.month;
+  const meta = MONTH_META[m];
+  const pays = getBiweeklyDatesInMonth(PAYDAY_ANCHOR, m);
+  const leases = getBiweeklyDatesInMonth(LEASE_ANCHOR, m);
+  const items = buildMonthItems(m);
+  const fx = state.fxRate > 0 ? state.fxRate : DEFAULT_FX;
+
+  // Header nav
+  document.getElementById('monthTitle').textContent = `2027년 ${m}월`;
+  const tagEl = document.getElementById('monthTag');
+  tagEl.textContent = meta.tag;
+  tagEl.className = `month-tag ${meta.tagType}`;
+
+  const payStr = pays.map(d => `${d.getDate()}`).join('·');
+  const leaseStr = leases.map(d => `${d.getDate()}`).join('·');
+  document.getElementById('monthPaySub').textContent = `급여(금) ${payStr}일  ·  리스(수) ${leaseStr}일`;
+
+  document.getElementById('prevMonthBtn').disabled = (m <= 1);
+  document.getElementById('nextMonthBtn').disabled = (m >= 12);
+
+  // Totals (always over ALL items of the month for accurate KPIs)
+  const income = getEffectiveIncome(m);
+  const scheduled = items.reduce((s, x) => s + x.amount, 0);
+  const paidItems = items.filter(isItemDone);
+  const paidSum = paidItems.reduce((s, x) => s + x.amount, 0);
+  const leftSum = Math.max(0, scheduled - paidSum);
+  const surplus = income - scheduled;
+  const pct = items.length ? Math.round((paidItems.length / items.length) * 100) : 0;
+
+  const heroEl = document.getElementById('heroSurplus');
+  heroEl.textContent = (surplus >= 0 ? '+' : '') + fmtCAD(surplus);
+  heroEl.className = `hero-amount num ${surplus >= 0 ? 'positive' : 'negative'}`;
+
+  document.getElementById('heroCaption').textContent = surplus >= 0 ? `${m}월 예상 순잉여금 (저축·상환 여력)` : `${m}월 예상 부족액`;
+  document.getElementById('heroSubline').textContent = `수입 ${fmtCAD(income)} − 예정 지출 ${fmtCAD(scheduled)}`;
+
+  document.getElementById('paidProgressText').textContent = `납부 체크 ${paidItems.length} / ${items.length}건`;
+  document.getElementById('paidProgressPct').textContent = `${pct}%`;
+  document.getElementById('paidProgressBar').style.width = `${pct}%`;
+
+  document.getElementById('kpiIncome').textContent = fmtCADShort(income);
+  document.getElementById('kpiPaid').textContent = fmtCADShort(paidSum);
+  document.getElementById('kpiLeft').textContent = fmtCADShort(leftSum);
+
+  // Insight Cards
+  const loanInfo = SHINHAN_PLAN[m];
+  const krTotalKrw = (loanInfo ? loanInfo.krw : 0) + KR_CANCER_KRW + KR_POST_KRW - (m === 1 ? KR_JAN_EXISTING : 0);
+  const krTotalCad = krTotalKrw / fx;
+  const firstPay = pays[0];
+  const sendDateText = m === 5 ? '4/30(금) 또는 5/12 전 선송금 추천' : `${m}/${firstPay.getDate()}(금) 첫 급여일 일괄 송금`;
+
+  const insights = [];
+
+  // 1. Korea Consolidated Remittance Card
+  insights.push(`
+    <div class="insight-card">
+      <div class="insight-icon teal">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      </div>
+      <div class="insight-body">
+        <div class="insight-head">
+          <span class="insight-title">한국 통합 송금 · ${fmtKRW(krTotalKrw)}</span>
+          <button class="copy-chip" type="button" data-copy="${Math.round(krTotalKrw)}" aria-label="송금 원화 복사">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            복사
+          </button>
+        </div>
+        <div class="insight-desc">
+          약 <strong class="num">${fmtCAD(krTotalCad)}</strong> (${sendDateText}) · ${loanInfo ? '15일 대출 + 21일 암보험 + 25일 우체국' : '대출 완납! 21일 암보험 + 25일 우체국만'}
+        </div>
+      </div>
+    </div>
+  `);
+
+  // 2. Monthly Action / Lease Warning Card
+  const isWarn = leases.length === 3 || m === 3;
+  const isMilestone = m === 6 || m === 9 || m === 10;
+  insights.push(`
+    <div class="insight-card">
+      <div class="insight-icon ${isWarn ? 'warn' : (isMilestone ? 'green' : '')}">
+        ${isWarn
+          ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>'
+          : '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>'}
+      </div>
+      <div class="insight-body">
+        <div class="insight-head">
+          <span class="insight-title">${m}월 핵심 액션</span>
+        </div>
+        <div class="insight-desc">${meta.action}</div>
+      </div>
+    </div>
+  `);
+
+  document.getElementById('insightStack').innerHTML = insights.join('');
+
+  // Bind Copy buttons
+  document.querySelectorAll('.copy-chip').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const val = btn.dataset.copy;
+      try { await navigator.clipboard.writeText(val); } catch (e) {}
+      if (navigator.vibrate) navigator.vibrate(10);
+      btn.classList.add('copied');
+      btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>복사됨';
+      showToast(`₩${Number(val).toLocaleString('ko-KR')} 복사 완료`);
+      setTimeout(() => {
+        btn.classList.remove('copied');
+        btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>복사';
+      }, 1500);
+    });
+  });
+
+  // Filtered List
+  const filtered = state.filter === 'all' ? items : items.filter(x => x.cat === state.filter);
+  const filterSum = filtered.reduce((s, x) => s + x.amount, 0);
+  document.getElementById('listCountLabel').textContent = `지출 일정 · ${filtered.length}건 (${fmtCAD(filterSum)})`;
+
+  const listEl = document.getElementById('expenseList');
+  if (!filtered.length) {
+    listEl.innerHTML = '<div class="empty-state">표시할 항목이 없습니다.</div>';
+  } else {
+    listEl.innerHTML = filtered.map(item => {
+      const done = isItemDone(item);
+      return `
+        <button class="expense-row ${done ? 'done' : ''}" type="button" data-key="${item.key}" aria-pressed="${done}">
+          <span class="check-btn" aria-hidden="true">
+            <svg class="check-svg" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+          </span>
+          <span class="row-main">
+            <span class="row-title-line">
+              <span class="row-title">${item.title}</span>
+              <span class="pill-tag ${item.pillClass}">${item.pill}</span>
+            </span>
+            <span class="row-meta">
+              <span class="num">${item.dateLabel}</span>
+              <span>·</span>
+              <span>${item.sub}</span>
+            </span>
+          </span>
+          <span class="row-right">
+            <span class="row-amount num">${fmtCAD(item.amount)}</span>
+            <span class="row-sub num">${item.krw ? fmtKRW(item.krw) : (done ? '완료' : '예정')}</span>
+          </span>
+        </button>
+      `;
+    }).join('');
+
+    listEl.querySelectorAll('.expense-row').forEach(row => {
+      row.addEventListener('click', () => {
+        const key = row.dataset.key;
+        const item = filtered.find(x => x.key === key);
+        const cur = isItemDone(item);
+        state.checked[key] = !cur;
+        saveState();
+        if (navigator.vibrate) navigator.vibrate(8);
+        renderMonth();
+      });
+    });
+  }
+
+  // Update Segmented Control thumb position
+  const filterIdx = ['all', 'ca', 'kr', 'life'].indexOf(state.filter);
+  document.getElementById('segThumb').style.transform = `translateX(${Math.max(0, filterIdx) * 100}%)`;
+  document.querySelectorAll('.seg-btn').forEach(b => {
+    const active = b.dataset.filter === state.filter;
+    b.classList.toggle('active', active);
+    b.setAttribute('aria-selected', String(active));
+  });
+}
+
+// ─── Render Roadmap View ───
+function renderRoadmap() {
+  const m = state.month;
+  const curLoan = SHINHAN_PLAN[m] ? SHINHAN_PLAN[m].endLoan : 0;
+  const loanPaidPct = Math.round(((14000000 - curLoan) / 14000000) * 100);
+  const fhsaSoFar = Object.entries(MONTH_META)
+    .filter(([k]) => Number(k) <= m)
+    .reduce((s, [, v]) => s + v.fhsaPlan, 0);
+  const fhsaPct = Math.min(100, Math.round((fhsaSoFar / 6112) * 100));
+
+  document.getElementById('roadmapGoals').innerHTML = `
+    <div class="goal-card">
+      <div>
+        <div class="goal-top">
+          <span class="goal-label">비상금 + CIBC 버퍼</span>
+          <span class="goal-badge green">1월 달성</span>
+        </div>
+        <div class="goal-val num">$4,022</div>
+        <div class="goal-sub">비상금 $3,000 + 월초 버퍼</div>
+      </div>
+      <div class="progress-track"><div class="progress-fill green" style="width:100%"></div></div>
+    </div>
+
+    <div class="goal-card">
+      <div>
+        <div class="goal-top">
+          <span class="goal-label">신한 9.51% 대출</span>
+          <span class="goal-badge ${curLoan === 0 ? 'green' : 'orange'}">${curLoan === 0 ? '완납!' : `${m}월 기준`}</span>
+        </div>
+        <div class="goal-val num">${curLoan === 0 ? '₩0' : `${Math.round(curLoan / 10000).toLocaleString()}만`}</div>
+        <div class="goal-sub">6/22 수수료 0% → 9/17 완납</div>
+      </div>
+      <div class="progress-track"><div class="progress-fill ${curLoan === 0 ? 'green' : 'orange'}" style="width:${loanPaidPct}%"></div></div>
+    </div>
+
+    <div class="goal-card">
+      <div>
+        <div class="goal-top">
+          <span class="goal-label">10월 차 다운페이</span>
+          <span class="goal-badge">2단 콤보</span>
+        </div>
+        <div class="goal-val num">$2,500</div>
+        <div class="goal-sub">TFSA $1,734 + 10월 $766</div>
+      </div>
+      <div class="progress-track"><div class="progress-fill" style="width:${m >= 10 ? 100 : 69}%"></div></div>
+    </div>
+
+    <div class="goal-card">
+      <div>
+        <div class="goal-top">
+          <span class="goal-label">2027 신규 FHSA</span>
+          <span class="goal-badge green">${fhsaPct}%</span>
+        </div>
+        <div class="goal-val num">${fmtCADShort(fhsaSoFar)}</div>
+        <div class="goal-sub">목표 ~$6,234 (CBIL 이자 포함)</div>
+      </div>
+      <div class="progress-track"><div class="progress-fill green" style="width:${fhsaPct}%"></div></div>
+    </div>
+  `;
+
+  const rows = [];
+  for (let i = 1; i <= 12; i++) {
+    const items = buildMonthItems(i);
+    const inc = getEffectiveIncome(i);
+    const exp = items.reduce((s, x) => s + x.amount, 0);
+    const surp = inc - exp;
+    const loan = SHINHAN_PLAN[i] ? SHINHAN_PLAN[i].endLoan : 0;
+    const meta = MONTH_META[i];
+    const isCur = i === state.month;
+
+    rows.push(`
+      <button class="roadmap-row ${isCur ? 'current' : ''}" type="button" data-jump="${i}">
+        <span class="rm-month-badge num">${i}월</span>
+        <span class="rm-body">
+          <span class="rm-title">
+            <span>${meta.tag}</span>
+            ${loan === 0 && i === 9 ? '<span class="pill-tag pill-free">대출 끝</span>' : ''}
+            ${i === 10 ? '<span class="pill-tag pill-ca">차 교체</span>' : ''}
+          </span>
+          <span class="rm-sub">${meta.action}</span>
+        </span>
+        <span class="rm-right">
+          <span>
+            <span class="rm-surplus num">${surp >= 0 ? '+' : ''}${fmtCADShort(surp)}</span>
+            <span class="rm-loan num" style="display:block">${loan > 0 ? `대출 ${Math.round(loan / 10000)}만` : (meta.fhsaPlan > 0 ? `FHSA +$${meta.fhsaPlan.toLocaleString()}` : '무부채')}</span>
+          </span>
+          <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+        </span>
+      </button>
+    `);
+  }
+
+  const rmList = document.getElementById('roadmapList');
+  rmList.innerHTML = rows.join('');
+  rmList.querySelectorAll('.roadmap-row').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.month = Number(btn.dataset.jump);
+      switchTab('month');
+      saveState();
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  });
+}
+
+// ─── Tab Switching ───
+function switchTab(tab) {
+  state.tab = tab;
+  const isMonth = tab === 'month';
+  document.getElementById('viewMonth').classList.toggle('active', isMonth);
+  document.getElementById('viewRoadmap').classList.toggle('active', !isMonth);
+  document.getElementById('tabMonth').classList.toggle('active', isMonth);
+  document.getElementById('tabRoadmap').classList.toggle('active', !isMonth);
+  document.getElementById('tabMonth').setAttribute('aria-current', isMonth ? 'page' : 'false');
+  document.getElementById('tabRoadmap').setAttribute('aria-current', !isMonth ? 'page' : 'false');
+  document.getElementById('pageTitle').textContent = isMonth ? '2027 고정비' : '2027 로드맵';
+  saveState();
+}
+
+// ─── Month Navigation with Apple Slide Transition ───
+function changeMonth(delta) {
+  const next = state.month + delta;
+  if (next < 1 || next > 12) return;
+  state.month = next;
+  saveState();
+  const stage = document.getElementById('monthStage');
+  stage.classList.remove('slide-next', 'slide-prev');
+  void stage.offsetWidth;
+  stage.classList.add(delta > 0 ? 'slide-next' : 'slide-prev');
+  renderAll();
+}
+
+// ─── iOS Bottom Sheet Controls ───
+function openSheet() {
+  const m = state.month;
+  const ov = getMonthOverride(m);
+  const defInc = getDefaultIncome(m);
+
+  document.getElementById('sheetTitle').textContent = `${m}월 수입 · 카드 · 환율`;
+  document.getElementById('fxInput').value = state.fxRate;
+  document.getElementById('incomeDefaultHint').textContent = `기본 자동 계산: ${fmtCAD(defInc)}`;
+  document.getElementById('incomeInput').value = ov.income !== undefined ? ov.income : '';
+  document.getElementById('incomeInput').placeholder = defInc.toFixed(2);
+  document.getElementById('amexInput').value = ov.amex || '';
+  document.getElementById('tdInput').value = ov.td || '';
+  document.getElementById('extraInput').value = ov.extra || '';
+
+  document.body.classList.add('sheet-open');
+  document.getElementById('sheetBackdrop').classList.add('open');
+  document.getElementById('editSheet').classList.add('open');
+}
+
+function closeSheet() {
+  document.body.classList.remove('sheet-open');
+  document.getElementById('sheetBackdrop').classList.remove('open');
+  document.getElementById('editSheet').classList.remove('open');
+}
+
+function syncSheetInputs() {
+  const m = state.month;
+  const fxVal = parseFloat(document.getElementById('fxInput').value);
+  if (fxVal && fxVal > 500 && fxVal < 2000 && fxVal !== state.fxRate) {
+    state.fxRate = Number(fxVal.toFixed(2));
+    state.fxSource = 'manual';
+  }
+  const incRaw = document.getElementById('incomeInput').value.trim();
+  const amexRaw = parseFloat(document.getElementById('amexInput').value) || 0;
+  const tdRaw = parseFloat(document.getElementById('tdInput').value) || 0;
+  const extraRaw = parseFloat(document.getElementById('extraInput').value) || 0;
+
+  state.monthOverrides[m] = {
+    income: incRaw === '' ? undefined : parseFloat(incRaw),
+    amex: amexRaw,
+    td: tdRaw,
+    extra: extraRaw
+  };
+  saveState();
+  renderAll();
+}
+
+function renderAll() {
+  updateFXHeader();
+  renderMonth();
+  renderRoadmap();
+}
+
+// ─── Event Wiring ───
+document.getElementById('prevMonthBtn').addEventListener('click', () => changeMonth(-1));
+document.getElementById('nextMonthBtn').addEventListener('click', () => changeMonth(1));
+document.getElementById('tabMonth').addEventListener('click', () => switchTab('month'));
+document.getElementById('tabRoadmap').addEventListener('click', () => { switchTab('roadmap'); renderRoadmap(); });
+
+document.querySelectorAll('.seg-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    state.filter = btn.dataset.filter;
+    saveState();
+    renderMonth();
+  });
+});
+
+document.getElementById('themeBtn').addEventListener('click', () => {
+  const cur = document.documentElement.getAttribute('data-theme');
+  state.theme = cur === 'dark' ? 'light' : 'dark';
+  saveState();
+  applyTheme();
+});
+
+document.getElementById('openSheetBtn').addEventListener('click', openSheet);
+document.getElementById('heroEditBtn').addEventListener('click', openSheet);
+document.getElementById('closeSheetBtn').addEventListener('click', closeSheet);
+document.getElementById('sheetBackdrop').addEventListener('click', closeSheet);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
+
+['fxInput', 'incomeInput', 'amexInput', 'tdInput', 'extraInput'].forEach(id => {
+  document.getElementById(id).addEventListener('input', syncSheetInputs);
+});
+
+document.getElementById('refreshFxBtn').addEventListener('click', () => fetchLiveFX(true));
+
+document.getElementById('resetMonthCheckBtn').addEventListener('click', () => {
+  const prefix = `2027-${pad2(state.month)}-`;
+  Object.keys(state.checked).forEach(k => { if (k.startsWith(prefix)) delete state.checked[k]; });
+  saveState();
+  renderMonth();
+  showToast(`${state.month}월 체크 내역 초기화`);
+});
+
+document.getElementById('resetMonthInputsBtn').addEventListener('click', () => {
+  delete state.monthOverrides[state.month];
+  saveState();
+  openSheet();
+  renderAll();
+  showToast(`${state.month}월 입력값 기본 복원`);
+});
+
+document.getElementById('clearAllDataBtn').addEventListener('click', () => {
+  if (!confirm('저장된 모든 체크 내역과 입력값을 초기화할까요?')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  state.checked = {};
+  state.monthOverrides = {};
+  state.fxSource = 'default';
+  closeSheet();
+  renderAll();
+  fetchLiveFX(false);
+  showToast('전체 데이터 초기화 완료');
+});
+
+// ─── Boot ───
+loadState();
+applyTheme();
+switchTab(state.tab || 'month');
+renderAll();
+if (state.fxSource !== 'manual') fetchLiveFX(false);
 </script>
 </body>
 </html>
