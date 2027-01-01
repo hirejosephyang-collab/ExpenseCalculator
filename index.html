@@ -752,8 +752,8 @@ body.sheet-open .app-shell {
   display: flex;
   align-items: center;
   gap: var(--sp-3);
-  padding: 14px var(--sp-4);
-  min-height: 64px;
+  padding: 11px var(--sp-4);
+  min-height: 54px;
   position: relative;
   transition: background var(--t-press) ease, opacity 220ms var(--ease-ios);
 }
@@ -1242,8 +1242,8 @@ body.sheet-open .app-shell {
   min-width: 0;
 }
 
-.form-row input {
-  width: 108px;
+.form-row input, .form-row select {
+  width: 112px;
   max-width: 100%;
   text-align: right;
   font-size: 16px; /* >= 16px prevents iOS Safari auto-zoom */
@@ -1257,7 +1257,12 @@ body.sheet-open .app-shell {
   transition: border-color 160ms ease, background 160ms ease;
 }
 
-.form-row input:focus {
+.form-row select {
+  text-align-last: right;
+  cursor: pointer;
+}
+
+.form-row input:focus, .form-row select:focus {
   outline: none;
   border-color: var(--blue);
   background: var(--surface);
@@ -1553,12 +1558,59 @@ body.sheet-open .app-shell {
   </div>
 
   <div class="section-row">
-    <span class="section-heading">선택 월 수입 & 변동 지출 (CAD)</span>
+    <span class="section-heading">급여 · 진급 설정 (전체 월 자동 반영)</span>
+  </div>
+  <div class="form-group">
+    <div class="form-row">
+      <label for="promoMonthSelect">
+        진급 시작 월
+        <small>선택 월부터 진급 급여 자동 적용</small>
+      </label>
+      <div class="form-input-wrap">
+        <select id="promoMonthSelect" aria-label="진급 적용 시작 월">
+          <option value="13">미적용</option>
+          <option value="1">1월부터</option>
+          <option value="2">2월부터</option>
+          <option value="3" selected>3월부터</option>
+          <option value="4">4월부터</option>
+          <option value="5">5월부터</option>
+          <option value="6">6월부터</option>
+          <option value="7">7월부터</option>
+          <option value="8">8월부터</option>
+          <option value="9">9월부터</option>
+          <option value="10">10월부터</option>
+          <option value="11">11월부터</option>
+          <option value="12">12월부터</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <label for="payPreInput">
+        진급 전 격주 실수령
+        <small>기본 $1,766.13</small>
+      </label>
+      <div class="form-input-wrap">
+        <input type="number" id="payPreInput" step="0.01" inputmode="decimal" placeholder="1766.13">
+      </div>
+    </div>
+    <div class="form-row">
+      <label for="payPostInput">
+        진급 후 격주 실수령
+        <small>실제 입금액으로 수정 가능</small>
+      </label>
+      <div class="form-input-wrap">
+        <input type="number" id="payPostInput" step="0.01" inputmode="decimal" placeholder="2095.53">
+      </div>
+    </div>
+  </div>
+
+  <div class="section-row">
+    <span class="section-heading">이번 달 임시 조정 · 카드값 (CAD)</span>
   </div>
   <div class="form-group">
     <div class="form-row">
       <label for="incomeInput">
-        월 총수입
+        이번 달 총수입 (임시)
         <small id="incomeDefaultHint">자동 계산됨</small>
       </label>
       <div class="form-input-wrap">
@@ -1567,8 +1619,8 @@ body.sheet-open .app-shell {
     </div>
     <div class="form-row">
       <label for="amexInput">
-        AMEX 카드값
-        <small>생활비 외 추가 결제분</small>
+        AMEX
+        <small>생활비 외 추가분</small>
       </label>
       <div class="form-input-wrap">
         <input type="number" id="amexInput" step="0.01" inputmode="decimal" placeholder="0.00">
@@ -1576,8 +1628,8 @@ body.sheet-open .app-shell {
     </div>
     <div class="form-row">
       <label for="tdInput">
-        TD Visa 카드값
-        <small>생활비 외 추가 결제분</small>
+        TD Visa
+        <small>생활비 외 추가분</small>
       </label>
       <div class="form-input-wrap">
         <input type="number" id="tdInput" step="0.01" inputmode="decimal" placeholder="0.00">
@@ -1585,8 +1637,8 @@ body.sheet-open .app-shell {
     </div>
     <div class="form-row">
       <label for="extraInput">
-        대출 추가상환 / 기타
-        <small>6/25 일시상환 등 별도 지출</small>
+        추가 상환 / 기타
+        <small>일시상환 등 별도 지출</small>
       </label>
       <div class="form-input-wrap">
         <input type="number" id="extraInput" step="0.01" inputmode="decimal" placeholder="0.00">
@@ -1595,7 +1647,7 @@ body.sheet-open .app-shell {
   </div>
 
   <div class="sheet-footer-actions">
-    <button class="text-action-btn" id="resetMonthInputsBtn" type="button">이번 달 입력값 기본 복원</button>
+    <button class="text-action-btn" id="resetMonthInputsBtn" type="button">이번 달 임시값 복원</button>
     <button class="text-action-btn danger" id="clearAllDataBtn" type="button">전체 초기화</button>
   </div>
 </div>
@@ -1656,6 +1708,9 @@ let state = {
   fxRate: DEFAULT_FX,
   fxUpdatedAt: '',
   fxSource: 'default', // 'live' | 'manual' | 'default'
+  promoMonth: 3,       // 1..12 or 13 (not promoted yet)
+  payPre: 1766.13,
+  payPost: 2095.53,
   checked: {},         // { [itemKey]: true }
   monthOverrides: {}   // { [month]: { income?: number, amex?: number, td?: number, extra?: number } }
 };
@@ -1672,6 +1727,9 @@ function loadState() {
     if (saved && typeof saved === 'object') {
       state = { ...state, ...saved };
       if (!state.month || state.month < 1 || state.month > 12) state.month = 1;
+      if (!state.promoMonth || state.promoMonth < 1 || state.promoMonth > 13) state.promoMonth = 3;
+      if (!state.payPre || isNaN(state.payPre)) state.payPre = 1766.13;
+      if (!state.payPost || isNaN(state.payPost)) state.payPost = 2095.53;
       if (!state.checked) state.checked = {};
       if (!state.monthOverrides) state.monthOverrides = {};
     }
@@ -1713,7 +1771,7 @@ function getBiweeklyDatesInMonth(anchorDate, month1to12) {
 
 function getDefaultIncome(m) {
   const pays = getBiweeklyDatesInMonth(PAYDAY_ANCHOR, m);
-  const perPay = m <= 2 ? 1766.13 : 2095.53;
+  const perPay = m < state.promoMonth ? Number(state.payPre) : Number(state.payPost);
   const meta = MONTH_META[m];
   return Number((pays.length * perPay + meta.taxRefund + meta.eiBonus).toFixed(2));
 }
@@ -1729,7 +1787,7 @@ function getEffectiveIncome(m) {
     : getDefaultIncome(m);
 }
 
-// ─── Generate Month Items (Sorted by Day) ───
+// ─── Generate Month Items (Apple-Minimal, Sorted by Day) ───
 function buildMonthItems(m) {
   const fx = state.fxRate > 0 ? state.fxRate : DEFAULT_FX;
   const pays = getBiweeklyDatesInMonth(PAYDAY_ANCHOR, m);
@@ -1742,12 +1800,12 @@ function buildMonthItems(m) {
     items.push({
       key: `2027-${pad2(m)}-rent`,
       day: 1,
-      dateLabel: `${pad2(m)}-01`,
-      title: '월세 (기납부 완료)',
-      sub: '2월 말까지 선납 완료 · 추가 부담 없음',
+      dateLabel: `${m}/1`,
+      title: '월세',
+      sub: '2월 말까지 선납',
       amount: 0,
       cat: 'ca',
-      pill: '선납완료',
+      pill: '선납',
       pillClass: 'pill-free',
       autoDone: true
     });
@@ -1755,25 +1813,23 @@ function buildMonthItems(m) {
     items.push({
       key: `2027-03-rent`,
       day: 1,
-      dateLabel: '03-01',
-      title: '룸렌트 입주 (보증금+이사)',
-      sub: '월세 $780 + 보증금 $780 + 이사비 $300',
+      dateLabel: '3/1',
+      title: '룸렌트 입주',
+      sub: '보증금·이사 포함',
       amount: 1860,
       cat: 'ca',
-      pill: '이사달',
+      pill: '이사',
       pillClass: 'pill-warn'
     });
   } else {
     items.push({
       key: `2027-${pad2(m)}-rent`,
       day: 1,
-      dateLabel: `${pad2(m)}-01`,
-      title: '룸렌트 (올인)',
-      sub: '매월 1일 e-Transfer',
+      dateLabel: `${m}/1`,
+      title: '룸렌트',
+      sub: '',
       amount: 780,
-      cat: 'ca',
-      pill: '캐나다',
-      pillClass: 'pill-ca'
+      cat: 'ca'
     });
   }
 
@@ -1784,13 +1840,13 @@ function buildMonthItems(m) {
     items.push({
       key: `2027-${pad2(m)}-car-${dt.getDate()}`,
       day: dt.getDate(),
-      dateLabel: `${pad2(m)}-${pad2(dt.getDate())}(수)`,
-      title: isNewCar ? `새 AWD 할부 #${i + 1}` : `차량리스 (코나) #${i + 1}`,
-      sub: isTriple ? '3회 출금 달! 급여 2일 전 CIBC 잔고 확인' : '격주 수요일 출금 (급여 2일 전)',
+      dateLabel: `${m}/${dt.getDate()}(수)`,
+      title: isNewCar ? `AWD 할부 #${i + 1}` : `차량리스 #${i + 1}`,
+      sub: isTriple ? '급여 2일 전 확인' : '',
       amount: isNewCar ? 224.00 : 240.86,
       cat: 'ca',
-      pill: isTriple ? '3회차 주의' : '격주 수',
-      pillClass: isTriple ? 'pill-warn' : 'pill-ca'
+      pill: isTriple ? '3회차' : '',
+      pillClass: isTriple ? 'pill-warn' : ''
     });
   });
 
@@ -1799,13 +1855,11 @@ function buildMonthItems(m) {
     items.push({
       key: `2027-${pad2(m)}-living-${i + 1}`,
       day: dt.getDate(),
-      dateLabel: `${pad2(m)}-${pad2(dt.getDate())}(금)`,
-      title: `생활비 ${i + 1}차 (식비·주유·기타)`,
-      sub: '2주 예산 $300 분리',
+      dateLabel: `${m}/${dt.getDate()}(금)`,
+      title: `생활비 ${i + 1}차`,
+      sub: '',
       amount: 300,
-      cat: 'life',
-      pill: '생활비',
-      pillClass: 'pill-life'
+      cat: 'life'
     });
   });
 
@@ -1813,13 +1867,11 @@ function buildMonthItems(m) {
   items.push({
     key: `2027-${pad2(m)}-phone`,
     day: 10,
-    dateLabel: `${pad2(m)}-10`,
+    dateLabel: `${m}/10`,
     title: '통신비',
-    sub: '월 $80 기준',
+    sub: '',
     amount: 80,
-    cat: 'ca',
-    pill: '캐나다',
-    pillClass: 'pill-ca'
+    cat: 'ca'
   });
 
   // 5. Kwangju Bank Loan (15th, Jan–Sep)
@@ -1829,13 +1881,13 @@ function buildMonthItems(m) {
     items.push({
       key: `2027-${pad2(m)}-kwangju`,
       day: 15,
-      dateLabel: `${pad2(m)}-15`,
-      title: '광주은행 대출 (9.51%)',
-      sub: m === 1 ? `${loanInfo.note} · 잔고 ₩10,000 차감` : loanInfo.note,
+      dateLabel: `${m}/15`,
+      title: '광주은행 대출',
+      sub: m === 1 ? '1회차 · 잔고 ₩1만 차감' : `${m}회차`,
       amount: Number((netKrw / fx).toFixed(2)),
       krw: loanInfo.krw,
       cat: 'kr',
-      pill: '한국송금',
+      pill: '한국',
       pillClass: 'pill-kr'
     });
   }
@@ -1844,26 +1896,24 @@ function buildMonthItems(m) {
   items.push({
     key: `2027-${pad2(m)}-netflix`,
     day: 18,
-    dateLabel: `${pad2(m)}-18`,
+    dateLabel: `${m}/18`,
     title: 'Netflix',
-    sub: '구독 자동결제',
+    sub: '',
     amount: 9.03,
-    cat: 'ca',
-    pill: '구독',
-    pillClass: 'pill-ca'
+    cat: 'ca'
   });
 
   // 7. Korean Cancer Insurance (21st)
   items.push({
     key: `2027-${pad2(m)}-krcancer`,
     day: 21,
-    dateLabel: `${pad2(m)}-21`,
-    title: '한국 암보험',
-    sub: `${fmtKRW(KR_CANCER_KRW)} · 매월 21일`,
+    dateLabel: `${m}/21`,
+    title: '암보험',
+    sub: '',
     amount: Number((KR_CANCER_KRW / fx).toFixed(2)),
     krw: KR_CANCER_KRW,
     cat: 'kr',
-    pill: '한국송금',
+    pill: '한국',
     pillClass: 'pill-kr'
   });
 
@@ -1871,37 +1921,33 @@ function buildMonthItems(m) {
   items.push({
     key: `2027-${pad2(m)}-carins`,
     day: 23,
-    dateLabel: `${pad2(m)}-23`,
+    dateLabel: `${m}/23`,
     title: '차량보험',
-    sub: '매월 23일 자동이체',
+    sub: '',
     amount: 291.65,
-    cat: 'ca',
-    pill: '캐나다',
-    pillClass: 'pill-ca'
+    cat: 'ca'
   });
   items.push({
     key: `2027-${pad2(m)}-homeins`,
     day: 23,
-    dateLabel: `${pad2(m)}-23`,
+    dateLabel: `${m}/23`,
     title: '주택보험',
-    sub: '매월 23일 자동이체 (번들 유지)',
+    sub: '',
     amount: 50.58,
-    cat: 'ca',
-    pill: '캐나다',
-    pillClass: 'pill-ca'
+    cat: 'ca'
   });
 
   // 9. Korean Post Office Insurance (25th)
   items.push({
     key: `2027-${pad2(m)}-krpost`,
     day: 25,
-    dateLabel: `${pad2(m)}-25`,
+    dateLabel: `${m}/25`,
     title: '우체국 보험',
-    sub: `${fmtKRW(KR_POST_KRW)} · 매월 25일`,
+    sub: '',
     amount: Number((KR_POST_KRW / fx).toFixed(2)),
     krw: KR_POST_KRW,
     cat: 'kr',
-    pill: '한국송금',
+    pill: '한국',
     pillClass: 'pill-kr'
   });
 
@@ -1909,13 +1955,11 @@ function buildMonthItems(m) {
   items.push({
     key: `2027-${pad2(m)}-amazon`,
     day: 27,
-    dateLabel: `${pad2(m)}-27`,
+    dateLabel: `${m}/27`,
     title: 'Amazon',
-    sub: '구독 자동결제',
+    sub: '',
     amount: 11.29,
-    cat: 'ca',
-    pill: '구독',
-    pillClass: 'pill-ca'
+    cat: 'ca'
   });
 
   // 11. Optional Variable Inputs (AMEX, TD, Extra)
@@ -1927,9 +1971,9 @@ function buildMonthItems(m) {
     items.push({
       key: `2027-${pad2(m)}-amex`,
       day: 17,
-      dateLabel: `${pad2(m)}-17`,
-      title: 'AMEX 카드 (추가분)',
-      sub: '변동 입력 항목',
+      dateLabel: `${m}/17`,
+      title: 'AMEX',
+      sub: '',
       amount: amex,
       cat: 'life',
       pill: '카드',
@@ -1940,9 +1984,9 @@ function buildMonthItems(m) {
     items.push({
       key: `2027-${pad2(m)}-td`,
       day: 17,
-      dateLabel: `${pad2(m)}-17`,
-      title: 'TD Visa (추가분)',
-      sub: '변동 입력 항목',
+      dateLabel: `${m}/17`,
+      title: 'TD Visa',
+      sub: '',
       amount: td,
       cat: 'life',
       pill: '카드',
@@ -1953,9 +1997,9 @@ function buildMonthItems(m) {
     items.push({
       key: `2027-${pad2(m)}-extra`,
       day: 28,
-      dateLabel: `${pad2(m)}-28`,
-      title: '추가 상환 / 기타 지출',
-      sub: '변동 입력 항목',
+      dateLabel: `${m}/28`,
+      title: '추가 지출',
+      sub: '',
       amount: extra,
       cat: 'life',
       pill: '추가',
@@ -2074,8 +2118,15 @@ function renderMonth() {
   // Header nav
   document.getElementById('monthTitle').textContent = `2027년 ${m}월`;
   const tagEl = document.getElementById('monthTag');
-  tagEl.textContent = meta.tag;
-  tagEl.className = `month-tag ${meta.tagType}`;
+  const isPromoStart = m === state.promoMonth;
+  const tagText = m < state.promoMonth
+    ? (leases.length === 3 ? '진급 전 · 3리스' : '진급 전')
+    : (isPromoStart ? (leases.length === 3 ? '진급 시작 · 3리스' : '진급 시작') : meta.tag);
+  const tagType = m < state.promoMonth
+    ? (leases.length === 3 ? 'warn' : '')
+    : (isPromoStart ? (leases.length === 3 ? 'warn' : 'done') : meta.tagType);
+  tagEl.textContent = tagText;
+  tagEl.className = `month-tag ${tagType}`;
 
   const payStr = pays.map(d => `${d.getDate()}`).join('·');
   const leaseStr = leases.map(d => `${d.getDate()}`).join('·');
@@ -2108,16 +2159,15 @@ function renderMonth() {
   document.getElementById('kpiPaid').textContent = fmtCADShort(paidSum);
   document.getElementById('kpiLeft').textContent = fmtCADShort(leftSum);
 
-  // Insight Cards
+  // Insight Cards (Concise 1-line Apple style)
   const loanInfo = KWANGJU_LOAN_PLAN[m];
   const krTotalKrw = (loanInfo ? loanInfo.krw : 0) + KR_CANCER_KRW + KR_POST_KRW - (m === 1 ? KR_JAN_EXISTING : 0);
   const krTotalCad = krTotalKrw / fx;
   const firstPay = pays[0];
-  const sendDateText = m === 5 ? '4/30(금) 또는 5/12 전 선송금 추천' : `${m}/${firstPay.getDate()}(금) 첫 급여일 일괄 송금`;
+  const sendDateText = m === 5 ? '4/30 또는 5/12 전 선송금' : `${m}/${firstPay.getDate()}(금) 송금`;
 
   const insights = [];
 
-  // 1. Korea Consolidated Remittance Card
   insights.push(`
     <div class="insight-card">
       <div class="insight-icon teal">
@@ -2125,20 +2175,19 @@ function renderMonth() {
       </div>
       <div class="insight-body">
         <div class="insight-head">
-          <span class="insight-title">한국 통합 송금 · ${fmtKRW(krTotalKrw)}</span>
+          <span class="insight-title">한국 송금 · ${fmtKRW(krTotalKrw)}</span>
           <button class="copy-chip" type="button" data-copy="${Math.round(krTotalKrw)}" aria-label="송금 원화 복사">
             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
             복사
           </button>
         </div>
         <div class="insight-desc">
-          약 <strong class="num">${fmtCAD(krTotalCad)}</strong> (${sendDateText}) · ${loanInfo ? '15일 대출 + 21일 암보험 + 25일 우체국' : '대출 완납! 21일 암보험 + 25일 우체국만'}
+          약 <strong class="num">${fmtCAD(krTotalCad)}</strong> · ${sendDateText}${loanInfo ? '' : ' (보험만)'}
         </div>
       </div>
     </div>
   `);
 
-  // 2. Monthly Action / Lease Warning Card
   const isWarn = leases.length === 3 || m === 3;
   const isMilestone = m === 6 || m === 9 || m === 10;
   insights.push(`
@@ -2150,7 +2199,7 @@ function renderMonth() {
       </div>
       <div class="insight-body">
         <div class="insight-head">
-          <span class="insight-title">${m}월 핵심 액션</span>
+          <span class="insight-title">${m}월 포인트</span>
         </div>
         <div class="insight-desc">${meta.action}</div>
       </div>
@@ -2178,7 +2227,7 @@ function renderMonth() {
   // Filtered List
   const filtered = state.filter === 'all' ? items : items.filter(x => x.cat === state.filter);
   const filterSum = filtered.reduce((s, x) => s + x.amount, 0);
-  document.getElementById('listCountLabel').textContent = `지출 일정 · ${filtered.length}건 (${fmtCAD(filterSum)})`;
+  document.getElementById('listCountLabel').textContent = `지출 · ${filtered.length}건 (${fmtCAD(filterSum)})`;
 
   const listEl = document.getElementById('expenseList');
   if (!filtered.length) {
@@ -2186,6 +2235,9 @@ function renderMonth() {
   } else {
     listEl.innerHTML = filtered.map(item => {
       const done = isItemDone(item);
+      const pillHtml = item.pill ? `<span class="pill-tag ${item.pillClass}">${item.pill}</span>` : '';
+      const subHtml = item.sub ? `<span>·</span><span>${item.sub}</span>` : '';
+      const rightSubHtml = item.krw ? `<span class="row-sub num">${fmtKRW(item.krw)}</span>` : '';
       return `
         <button class="expense-row ${done ? 'done' : ''}" type="button" data-key="${item.key}" aria-pressed="${done}">
           <span class="check-btn" aria-hidden="true">
@@ -2194,17 +2246,16 @@ function renderMonth() {
           <span class="row-main">
             <span class="row-title-line">
               <span class="row-title">${item.title}</span>
-              <span class="pill-tag ${item.pillClass}">${item.pill}</span>
+              ${pillHtml}
             </span>
             <span class="row-meta">
               <span class="num">${item.dateLabel}</span>
-              <span>·</span>
-              <span>${item.sub}</span>
+              ${subHtml}
             </span>
           </span>
           <span class="row-right">
             <span class="row-amount num">${fmtCAD(item.amount)}</span>
-            <span class="row-sub num">${item.krw ? fmtKRW(item.krw) : (done ? '완료' : '예정')}</span>
+            ${rightSubHtml}
           </span>
         </button>
       `;
@@ -2371,9 +2422,13 @@ function openSheet() {
   const ov = getMonthOverride(m);
   const defInc = getDefaultIncome(m);
 
-  document.getElementById('sheetTitle').textContent = `${m}월 수입 · 카드 · 환율`;
+  document.getElementById('sheetTitle').textContent = `${m}월 설정 · 급여 · 환율`;
   document.getElementById('fxInput').value = state.fxRate;
-  document.getElementById('incomeDefaultHint').textContent = `기본 자동 계산: ${fmtCAD(defInc)}`;
+  document.getElementById('promoMonthSelect').value = String(state.promoMonth);
+  document.getElementById('payPreInput').value = state.payPre;
+  document.getElementById('payPostInput').value = state.payPost;
+
+  document.getElementById('incomeDefaultHint').textContent = `자동 계산: ${fmtCAD(defInc)}`;
   document.getElementById('incomeInput').value = ov.income !== undefined ? ov.income : '';
   document.getElementById('incomeInput').placeholder = defInc.toFixed(2);
   document.getElementById('amexInput').value = ov.amex || '';
@@ -2398,6 +2453,20 @@ function syncSheetInputs() {
     state.fxRate = Number(fxVal.toFixed(2));
     state.fxSource = 'manual';
   }
+
+  const promoVal = parseInt(document.getElementById('promoMonthSelect').value, 10);
+  if (promoVal >= 1 && promoVal <= 13) state.promoMonth = promoVal;
+
+  const preVal = parseFloat(document.getElementById('payPreInput').value);
+  if (preVal && preVal > 0) state.payPre = Number(preVal.toFixed(2));
+
+  const postVal = parseFloat(document.getElementById('payPostInput').value);
+  if (postVal && postVal > 0) state.payPost = Number(postVal.toFixed(2));
+
+  const defInc = getDefaultIncome(m);
+  document.getElementById('incomeDefaultHint').textContent = `자동 계산: ${fmtCAD(defInc)}`;
+  document.getElementById('incomeInput').placeholder = defInc.toFixed(2);
+
   const incRaw = document.getElementById('incomeInput').value.trim();
   const amexRaw = parseFloat(document.getElementById('amexInput').value) || 0;
   const tdRaw = parseFloat(document.getElementById('tdInput').value) || 0;
@@ -2446,9 +2515,10 @@ document.getElementById('closeSheetBtn').addEventListener('click', closeSheet);
 document.getElementById('sheetBackdrop').addEventListener('click', closeSheet);
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
 
-['fxInput', 'incomeInput', 'amexInput', 'tdInput', 'extraInput'].forEach(id => {
+['fxInput', 'payPreInput', 'payPostInput', 'incomeInput', 'amexInput', 'tdInput', 'extraInput'].forEach(id => {
   document.getElementById(id).addEventListener('input', syncSheetInputs);
 });
+document.getElementById('promoMonthSelect').addEventListener('change', syncSheetInputs);
 
 document.getElementById('refreshFxBtn').addEventListener('click', () => fetchLiveFX(true));
 
@@ -2465,14 +2535,17 @@ document.getElementById('resetMonthInputsBtn').addEventListener('click', () => {
   saveState();
   openSheet();
   renderAll();
-  showToast(`${state.month}월 입력값 기본 복원`);
+  showToast(`${state.month}월 임시값 기본 복원`);
 });
 
 document.getElementById('clearAllDataBtn').addEventListener('click', () => {
-  if (!confirm('저장된 모든 체크 내역과 입력값을 초기화할까요?')) return;
+  if (!confirm('저장된 모든 체크 내역과 설정을 초기화할까요?')) return;
   localStorage.removeItem(STORAGE_KEY);
   state.checked = {};
   state.monthOverrides = {};
+  state.promoMonth = 3;
+  state.payPre = 1766.13;
+  state.payPost = 2095.53;
   state.fxSource = 'default';
   closeSheet();
   renderAll();
