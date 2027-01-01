@@ -768,7 +768,8 @@ body.sheet-open .app-shell {
   transition: background 180ms var(--ease-ios), color 180ms ease, transform 240ms var(--ease-spring);
 }
 
-.cal-cell.sun .cal-day-num { color: var(--red); }
+.cal-cell.sun .cal-day-num,
+.cal-cell.holiday .cal-day-num { color: var(--red); }
 .cal-cell.sat .cal-day-num { color: var(--blue); }
 
 .cal-cell.today .cal-day-num {
@@ -1944,6 +1945,91 @@ function getEffectiveIncome(m) {
     : getDefaultIncome(m);
 }
 
+// ─── 2027 Bank Holidays (Canada/Ontario & South Korea) ───
+const CA_HOLIDAYS_2027 = {
+  '2027-01-01': '신정',
+  '2027-02-15': 'Family Day',
+  '2027-03-26': 'Good Friday',
+  '2027-05-24': 'Victoria Day',
+  '2027-07-01': 'Canada Day',
+  '2027-08-02': 'Civic Holiday',
+  '2027-09-06': 'Labour Day',
+  '2027-09-30': '진실과 화해의 날',
+  '2027-10-11': 'Thanksgiving',
+  '2027-11-11': 'Remembrance Day',
+  '2027-12-25': 'Christmas',
+  '2027-12-26': 'Boxing Day',
+  '2027-12-27': 'Christmas 대체휴일',
+  '2027-12-28': 'Boxing Day 대체휴일'
+};
+
+const KR_HOLIDAYS_2027 = {
+  '2027-01-01': '신정',
+  '2027-02-06': '설날 연휴',
+  '2027-02-07': '설날',
+  '2027-02-08': '설날 연휴',
+  '2027-02-09': '설날 대체공휴일',
+  '2027-03-01': '삼일절',
+  '2027-05-01': '노동절',
+  '2027-05-03': '노동절 대체공휴일',
+  '2027-05-05': '어린이날',
+  '2027-05-13': '부처님오신날',
+  '2027-06-06': '현충일',
+  '2027-07-17': '제헌절',
+  '2027-07-19': '제헌절 대체공휴일',
+  '2027-08-15': '광복절',
+  '2027-08-16': '광복절 대체공휴일',
+  '2027-09-14': '추석 연휴',
+  '2027-09-15': '추석',
+  '2027-09-16': '추석 연휴',
+  '2027-10-03': '개천절',
+  '2027-10-04': '개천절 대체공휴일',
+  '2027-10-09': '한글날',
+  '2027-10-11': '한글날 대체공휴일',
+  '2027-12-25': '성탄절',
+  '2027-12-27': '성탄절 대체공휴일'
+};
+
+const DOW_KR = ['일', '월', '화', '수', '목', '금', '토'];
+
+function dateKey2027(dt) {
+  return `${dt.getFullYear()}-${pad2(dt.getMonth() + 1)}-${pad2(dt.getDate())}`;
+}
+
+function joinSub(...parts) {
+  return parts.filter(Boolean).join(' · ');
+}
+
+function adjustToNextBizDay(m, origDay, country) {
+  const holidays = country === 'KR' ? KR_HOLIDAYS_2027 : CA_HOLIDAYS_2027;
+  const cur = new Date(2027, m - 1, origDay);
+  const reasons = [];
+  let shifted = false;
+
+  while (true) {
+    const dow = cur.getDay();
+    const hol = holidays[dateKey2027(cur)];
+    if (dow === 0 || dow === 6 || hol) {
+      shifted = true;
+      if (hol) {
+        const cleanHol = hol.replace(/\s*(연휴|대체공휴일|대체휴일)$/, '');
+        if (!reasons.includes(cleanHol)) reasons.push(cleanHol);
+      }
+      cur.setDate(cur.getDate() + 1);
+    } else {
+      break;
+    }
+  }
+
+  const day = cur.getDate();
+  const dowLabel = DOW_KR[cur.getDay()];
+  const dateLabel = `${m}/${day}(${dowLabel})`;
+  const note = shifted
+    ? `정기 ${origDay}일 → ${reasons.length ? `${reasons[0]}·휴일` : '주말'}로 ${day}일 출금`
+    : '';
+  return { day, dateLabel, shifted, note };
+}
+
 // ─── Build Clean Apple-Minimal Expense Items ───
 function buildMonthItems(m) {
   const fx = state.fxRate > 0 ? state.fxRate : DEFAULT_FX;
@@ -1963,11 +2049,12 @@ function buildMonthItems(m) {
   leases.forEach((dt, i) => {
     const isNewCar = m >= 11;
     const isTriple = leases.length === 3 && i === 2;
+    const adj = adjustToNextBizDay(m, dt.getDate(), 'CA');
     items.push({
-      key: `2027-${pad2(m)}-car-${dt.getDate()}`, day: dt.getDate(),
-      dateLabel: `${m}/${dt.getDate()}(수)`,
+      key: `2027-${pad2(m)}-car-${dt.getDate()}`, day: adj.day,
+      dateLabel: adj.dateLabel,
       title: isNewCar ? `AWD 할부 #${i + 1}` : `차량리스 #${i + 1}`,
-      sub: isTriple ? '급여 2일 전 확인' : '',
+      sub: joinSub(isTriple ? '급여 2일 전 확인' : '', adj.note),
       amount: isNewCar ? 224.00 : 240.86, cat: 'ca',
       pill: isTriple ? '3회차' : '', pillClass: isTriple ? 'pill-warn' : ''
     });
@@ -1977,23 +2064,32 @@ function buildMonthItems(m) {
     items.push({ key: `2027-${pad2(m)}-living-${i + 1}`, day: dt.getDate(), dateLabel: `${m}/${dt.getDate()}(금)`, title: `생활비 ${i + 1}차`, sub: '', amount: 300, cat: 'life' });
   });
 
-  items.push({ key: `2027-${pad2(m)}-phone`, day: 10, dateLabel: `${m}/10`, title: '통신비', sub: '', amount: 80, cat: 'ca' });
+  const phoneAdj = adjustToNextBizDay(m, 10, 'CA');
+  items.push({ key: `2027-${pad2(m)}-phone`, day: phoneAdj.day, dateLabel: phoneAdj.dateLabel, title: '통신비', sub: phoneAdj.note, amount: 80, cat: 'ca' });
 
   const loanInfo = KWANGJU_LOAN_PLAN[m];
   if (loanInfo) {
     const netKrw = m === 1 ? Math.max(0, loanInfo.krw - KR_JAN_EXISTING) : loanInfo.krw;
+    const loanAdj = adjustToNextBizDay(m, 15, 'KR');
     items.push({
-      key: `2027-${pad2(m)}-kwangju`, day: 15, dateLabel: `${m}/15`,
-      title: '광주은행 대출', sub: m === 1 ? '1회차 · 잔고 ₩1만 차감' : `${m}회차`,
+      key: `2027-${pad2(m)}-kwangju`, day: loanAdj.day, dateLabel: loanAdj.dateLabel,
+      title: '광주은행 대출', sub: joinSub(m === 1 ? '1회차 · 잔고 ₩1만 차감' : `${m}회차`, loanAdj.note),
       amount: Number((netKrw / fx).toFixed(2)), krw: loanInfo.krw, cat: 'kr', pill: '한국', pillClass: 'pill-kr'
     });
   }
 
   items.push({ key: `2027-${pad2(m)}-netflix`, day: 18, dateLabel: `${m}/18`, title: 'Netflix', sub: '', amount: 9.03, cat: 'ca' });
-  items.push({ key: `2027-${pad2(m)}-krcancer`, day: 21, dateLabel: `${m}/21`, title: '암보험', sub: '', amount: Number((KR_CANCER_KRW / fx).toFixed(2)), krw: KR_CANCER_KRW, cat: 'kr', pill: '한국', pillClass: 'pill-kr' });
-  items.push({ key: `2027-${pad2(m)}-carins`, day: 23, dateLabel: `${m}/23`, title: '차량보험', sub: '', amount: 291.65, cat: 'ca' });
-  items.push({ key: `2027-${pad2(m)}-homeins`, day: 23, dateLabel: `${m}/23`, title: '주택보험', sub: '', amount: 50.58, cat: 'ca' });
-  items.push({ key: `2027-${pad2(m)}-krpost`, day: 25, dateLabel: `${m}/25`, title: '우체국 보험', sub: '', amount: Number((KR_POST_KRW / fx).toFixed(2)), krw: KR_POST_KRW, cat: 'kr', pill: '한국', pillClass: 'pill-kr' });
+
+  const cancerAdj = adjustToNextBizDay(m, 21, 'KR');
+  items.push({ key: `2027-${pad2(m)}-krcancer`, day: cancerAdj.day, dateLabel: cancerAdj.dateLabel, title: '암보험', sub: cancerAdj.note, amount: Number((KR_CANCER_KRW / fx).toFixed(2)), krw: KR_CANCER_KRW, cat: 'kr', pill: '한국', pillClass: 'pill-kr' });
+
+  const insAdj = adjustToNextBizDay(m, 23, 'CA');
+  items.push({ key: `2027-${pad2(m)}-carins`, day: insAdj.day, dateLabel: insAdj.dateLabel, title: '차량보험', sub: insAdj.note, amount: 291.65, cat: 'ca' });
+  items.push({ key: `2027-${pad2(m)}-homeins`, day: insAdj.day, dateLabel: insAdj.dateLabel, title: '주택보험', sub: insAdj.note, amount: 50.58, cat: 'ca' });
+
+  const postAdj = adjustToNextBizDay(m, 25, 'KR');
+  items.push({ key: `2027-${pad2(m)}-krpost`, day: postAdj.day, dateLabel: postAdj.dateLabel, title: '우체국 보험', sub: postAdj.note, amount: Number((KR_POST_KRW / fx).toFixed(2)), krw: KR_POST_KRW, cat: 'kr', pill: '한국', pillClass: 'pill-kr' });
+
   items.push({ key: `2027-${pad2(m)}-amazon`, day: 27, dateLabel: `${m}/27`, title: 'Amazon', sub: '', amount: 11.29, cat: 'ca' });
 
   const amex = Number(ov.amex) || 0, td = Number(ov.td) || 0, extra = Number(ov.extra) || 0;
@@ -2379,6 +2475,8 @@ function renderCalendarSection(m, items) {
 
   for (let d = 1; d <= daysInMonth; d++) {
     const dow = (firstDow + d - 1) % 7;
+    const dKey = `2027-${pad2(m)}-${pad2(d)}`;
+    const isCaHol = !!CA_HOLIDAYS_2027[dKey];
     const dayExps = (expByDay[d] || []).filter(x => x.amount > 0);
     const dayIncs = incByDay[d] || [];
     const expSum = dayExps.reduce((s, x) => s + x.amount, 0);
@@ -2389,6 +2487,7 @@ function renderCalendarSection(m, items) {
     const cls = [
       'cal-cell',
       dow === 0 ? 'sun' : (dow === 6 ? 'sat' : ''),
+      isCaHol ? 'holiday' : '',
       d === todayDay ? 'today' : '',
       d === state.selectedDay ? 'selected' : ''
     ].filter(Boolean).join(' ');
@@ -2416,9 +2515,16 @@ function renderCalendarSection(m, items) {
 
   // Render Selected Day Detail Card
   const selD = state.selectedDay;
-  const dowNames = ['일', '월', '화', '수', '목', '금', '토'];
-  const selDow = dowNames[new Date(2027, m - 1, selD).getDay()];
-  document.getElementById('dayDetailTitle').textContent = `${m}월 ${selD}일 (${selDow})`;
+  const selDow = DOW_KR[new Date(2027, m - 1, selD).getDay()];
+  const selKey = `2027-${pad2(m)}-${pad2(selD)}`;
+  const caHol = CA_HOLIDAYS_2027[selKey];
+  const krHol = KR_HOLIDAYS_2027[selKey];
+  const holTag = caHol && krHol && caHol === krHol
+    ? caHol
+    : [caHol, krHol ? `한국 ${krHol}` : ''].filter(Boolean).join(' · ');
+  document.getElementById('dayDetailTitle').textContent = holTag
+    ? `${m}월 ${selD}일 (${selDow}) · ${holTag}`
+    : `${m}월 ${selD}일 (${selDow})`;
 
   const selIncs = incByDay[selD] || [];
   const selExps = expByDay[selD] || [];
