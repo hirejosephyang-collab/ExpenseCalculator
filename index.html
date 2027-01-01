@@ -1613,9 +1613,9 @@ const DEFAULT_FX = 920.65;
 const PAYDAY_ANCHOR = new Date(2027, 0, 8);  // Fri Jan 8, 2027
 const LEASE_ANCHOR  = new Date(2027, 0, 6);  // Wed Jan 6, 2027 (2 days before payday!)
 
-// Verified 2027 Shinhan PRIME플러스론3 (14,000,000 KRW, 9.51%, 60m Equal Principal)
+// Verified 2027 Kwangju Bank PRIME플러스론3 (14,000,000 KRW, 9.51%, 60m Equal Principal)
 // Originated 2026-12-22 -> Fee-free from 2027-06-22 -> Lump sum 2027-06-25 -> Paid off 2027-09-17
-const SHINHAN_PLAN = {
+const KWANGJU_LOAN_PLAN = {
   1: { krw: 320107, note: '1회차 (원금 233,353 + 24일 이자)', endLoan: 13766647 },
   2: { krw: 344526, note: '2회차 (원금균등)', endLoan: 13533314 },
   3: { krw: 332063, note: '3회차 (원금균등)', endLoan: 13299981 },
@@ -1638,10 +1638,10 @@ const MONTH_META = {
   3:  { tag: '진급 · 3리스', tagType: 'warn', action: '3/1 룸렌트 이사($1,860) · $75k 진급 · 3회 리스 주의!',      taxRefund: 0,    eiBonus: 0,  carDown: 0,   fhsaPlan: 0,    endCash: 4887 },
   4:  { tag: '3회 급여 ★', tagType: 'done',   action: '4/30 3번째 급여 + 세금환급($1,050) → CBIL 파킹 집중',       taxRefund: 1050, eiBonus: 0,  carDown: 0,   fhsaPlan: 0,    endCash: 9419 },
   5:  { tag: '파킹 집중', tagType: '',        action: '5월분 한국 송금은 4/30 또는 5/12 전 미리 송금 추천',        taxRefund: 0,    eiBonus: 0,  carDown: 0,   fhsaPlan: 0,    endCash: 10812 },
-  6:  { tag: '6/22 수수료 0%', tagType: 'done', action: '6/25(금) 파킹 약 $8,064 신한 대출 첫 대규모 일시상환!',   taxRefund: 0,    eiBonus: 0,  carDown: 0,   fhsaPlan: 0,    endCash: 4139 },
+  6:  { tag: '6/22 수수료 0%', tagType: 'done', action: '6/25(금) 파킹 약 $8,064 광주은행 대출 첫 대규모 일시상환!',   taxRefund: 0,    eiBonus: 0,  carDown: 0,   fhsaPlan: 0,    endCash: 4139 },
   7:  { tag: '대출 추격', tagType: '',        action: '추가 ~$1,514 상환 + 코나 사전 인스펙션 예약',               taxRefund: 0,    eiBonus: 0,  carDown: 0,   fhsaPlan: 0,    endCash: 4122 },
   8:  { tag: '대출 추격', tagType: '',        action: '추가 ~$1,952 상환 · 대출 잔액 160만 원대로 축소',           taxRefund: 0,    eiBonus: 0,  carDown: 0,   fhsaPlan: 0,    endCash: 3667 },
-  9:  { tag: '완납 · 3리스', tagType: 'done', action: '9/17(금) 신한 대출 100% 완납! (3회 리스 날짜 체크)',        taxRefund: 0,    eiBonus: 0,  carDown: 0,   fhsaPlan: 14,   endCash: 3417 },
+  9:  { tag: '완납 · 3리스', tagType: 'done', action: '9/17(금) 광주은행 대출 100% 완납! (3회 리스 날짜 체크)',        taxRefund: 0,    eiBonus: 0,  carDown: 0,   fhsaPlan: 14,   endCash: 3417 },
   10: { tag: '3회 급여 · 차교체', tagType: 'done', action: 'TFSA $1,734 + $766 = $2,500 다운페이 + FHSA $2,354',  taxRefund: 0,    eiBonus: 0,  carDown: 766, fhsaPlan: 2354, endCash: 4150 },
   11: { tag: 'FHSA 집중', tagType: 'done',    action: '새 AWD Open Loan(격주 ~$224) 시작 + FHSA $1,802',          taxRefund: 0,    eiBonus: 0,  carDown: 0,   fhsaPlan: 1802, endCash: 4139 },
   12: { tag: '연말 결산', tagType: 'done',    action: 'EI 상한 +$34 · FHSA 누적 ~$6,234 달성 (2028 환급 $1,848)', taxRefund: 0,    eiBonus: 34, carDown: 0,   fhsaPlan: 1942, endCash: 4022 }
@@ -1822,15 +1822,15 @@ function buildMonthItems(m) {
     pillClass: 'pill-ca'
   });
 
-  // 5. Shinhan Loan (15th, Jan–Sep)
-  const loanInfo = SHINHAN_PLAN[m];
+  // 5. Kwangju Bank Loan (15th, Jan–Sep)
+  const loanInfo = KWANGJU_LOAN_PLAN[m];
   if (loanInfo) {
     const netKrw = m === 1 ? Math.max(0, loanInfo.krw - KR_JAN_EXISTING) : loanInfo.krw;
     items.push({
-      key: `2027-${pad2(m)}-shinhan`,
+      key: `2027-${pad2(m)}-kwangju`,
       day: 15,
       dateLabel: `${pad2(m)}-15`,
-      title: '신한은행 대출 (9.51%)',
+      title: '광주은행 대출 (9.51%)',
       sub: m === 1 ? `${loanInfo.note} · 잔고 ₩10,000 차감` : loanInfo.note,
       amount: Number((netKrw / fx).toFixed(2)),
       krw: loanInfo.krw,
@@ -2109,7 +2109,7 @@ function renderMonth() {
   document.getElementById('kpiLeft').textContent = fmtCADShort(leftSum);
 
   // Insight Cards
-  const loanInfo = SHINHAN_PLAN[m];
+  const loanInfo = KWANGJU_LOAN_PLAN[m];
   const krTotalKrw = (loanInfo ? loanInfo.krw : 0) + KR_CANCER_KRW + KR_POST_KRW - (m === 1 ? KR_JAN_EXISTING : 0);
   const krTotalCad = krTotalKrw / fx;
   const firstPay = pays[0];
@@ -2236,7 +2236,7 @@ function renderMonth() {
 // ─── Render Roadmap View ───
 function renderRoadmap() {
   const m = state.month;
-  const curLoan = SHINHAN_PLAN[m] ? SHINHAN_PLAN[m].endLoan : 0;
+  const curLoan = KWANGJU_LOAN_PLAN[m] ? KWANGJU_LOAN_PLAN[m].endLoan : 0;
   const loanPaidPct = Math.round(((14000000 - curLoan) / 14000000) * 100);
   const fhsaSoFar = Object.entries(MONTH_META)
     .filter(([k]) => Number(k) <= m)
@@ -2259,7 +2259,7 @@ function renderRoadmap() {
     <div class="goal-card">
       <div>
         <div class="goal-top">
-          <span class="goal-label">신한 9.51% 대출</span>
+          <span class="goal-label">광주은행 9.51% 대출</span>
           <span class="goal-badge ${curLoan === 0 ? 'green' : 'orange'}">${curLoan === 0 ? '완납!' : `${m}월 기준`}</span>
         </div>
         <div class="goal-val num">${curLoan === 0 ? '₩0' : `${Math.round(curLoan / 10000).toLocaleString()}만`}</div>
@@ -2299,7 +2299,7 @@ function renderRoadmap() {
     const inc = getEffectiveIncome(i);
     const exp = items.reduce((s, x) => s + x.amount, 0);
     const surp = inc - exp;
-    const loan = SHINHAN_PLAN[i] ? SHINHAN_PLAN[i].endLoan : 0;
+    const loan = KWANGJU_LOAN_PLAN[i] ? KWANGJU_LOAN_PLAN[i].endLoan : 0;
     const meta = MONTH_META[i];
     const isCur = i === state.month;
 
