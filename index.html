@@ -1404,6 +1404,7 @@ body.sheet-open .app-shell {
   border-radius: 50%;
 }
 .card-chip-dot.amex { background: var(--blue); }
+.card-chip-dot.ws   { background: var(--teal); }
 .card-chip-dot.td   { background: var(--green); }
 .card-chip-dot.cibc { background: var(--red); }
 .card-chip-dot.other { background: var(--text-3); }
@@ -1428,6 +1429,7 @@ body.sheet-open .app-shell {
   place-items: center;
   flex-shrink: 0;
 }
+.txn-icon.ws   { background: var(--teal-soft); color: var(--teal); }
 .txn-icon.cibc { background: var(--red-soft); color: var(--red); }
 .txn-icon.td   { background: var(--green-soft); color: var(--green); }
 .txn-icon svg {
@@ -2011,8 +2013,12 @@ body.sheet-open .app-shell {
       <div class="form-input-wrap"><input type="number" id="scanSunlife" step="0.01" inputmode="decimal" placeholder="유지"></div>
     </div>
     <div class="form-row">
-      <label for="scanCibc">CIBC 현금 <small>CAD</small></label>
+      <label for="scanCibc">CIBC 체킹 (고정비) <small>CAD</small></label>
       <div class="form-input-wrap"><input type="number" id="scanCibc" step="0.01" inputmode="decimal" placeholder="유지"></div>
+    </div>
+    <div class="form-row">
+      <label for="scanWsChequing">WS 체킹 (생활비) <small>CAD</small></label>
+      <div class="form-input-wrap"><input type="number" id="scanWsChequing" step="0.01" inputmode="decimal" placeholder="유지"></div>
     </div>
     <div class="form-row">
       <label for="scanLoan">광주은행 대출 <small>원 (KRW)</small></label>
@@ -2043,12 +2049,13 @@ body.sheet-open .app-shell {
       <div class="form-input-wrap"><input type="text" id="txnMerchantInput" class="wide-input" placeholder="가맹점명"></div>
     </div>
     <div class="form-row">
-      <label for="txnCardSelect">결제 수단 <small>CIBC 체크는 현금에서 차감</small></label>
+      <label for="txnCardSelect">결제 수단 <small>WS·CIBC(이체)는 WS 체킹 차감</small></label>
       <div class="form-input-wrap">
         <select id="txnCardSelect">
-          <option value="AMEX">AMEX</option>
+          <option value="AMEX">AMEX (주력)</option>
+          <option value="WS 체크">WS 체크</option>
+          <option value="CIBC 체크">CIBC 체크 (WS이체)</option>
           <option value="TD">TD Visa</option>
-          <option value="CIBC 체크">CIBC 체크</option>
           <option value="현금">현금·기타</option>
         </select>
       </div>
@@ -2094,40 +2101,43 @@ const KR_POST_KRW     = 15710;
 const KR_JAN_EXISTING = 10000;
 
 const MONTH_META = {
-  1:  { tag: '진급 전',         tagType: '',     action: '1~2월 렌트 $0 · 비상금 $3,000 조기 돌파',        taxRefund: 0,    eiBonus: 0,  fhsaPlan: 0 },
-  2:  { tag: '진급 전',         tagType: '',     action: '2월 렌트 $0 · 3월 이사 목돈($1,860) 확보 완료',  taxRefund: 0,    eiBonus: 0,  fhsaPlan: 0 },
-  3:  { tag: '진급 · 3리스',    tagType: 'warn', action: '3/1 룸렌트 이사($1,860) · 3회 리스 잔고 확인',   taxRefund: 0,    eiBonus: 0,  fhsaPlan: 0 },
-  4:  { tag: '3회 급여 ★',     tagType: 'done', action: '4/30 3번째 급여 + 세금환급($1,050) 파킹',        taxRefund: 1050, eiBonus: 0,  fhsaPlan: 0 },
-  5:  { tag: '파킹 집중',       tagType: '',     action: '5월 한국 송금은 4/30 또는 5/12 전 선송금',       taxRefund: 0,    eiBonus: 0,  fhsaPlan: 0 },
-  6:  { tag: '6/22 수수료 0%',  tagType: 'done', action: '6/25(금) 광주은행 ~$8,064 첫 대규모 일시상환',   taxRefund: 0,    eiBonus: 0,  fhsaPlan: 0 },
-  7:  { tag: '대출 추격',       tagType: '',     action: '추가 ~$1,514 상환 · 코나 사전 인스펙션 예약',    taxRefund: 0,    eiBonus: 0,  fhsaPlan: 0 },
-  8:  { tag: '대출 추격',       tagType: '',     action: '추가 ~$1,952 상환 · 잔액 160만 원대 축소',       taxRefund: 0,    eiBonus: 0,  fhsaPlan: 0 },
-  9:  { tag: '완납 · 3리스',    tagType: 'done', action: '9/17(금) 광주은행 대출 100% 완납!',              taxRefund: 0,    eiBonus: 0,  fhsaPlan: 14 },
-  10: { tag: '3급여 · 차교체',  tagType: 'done', action: 'TFSA $1,734 + $766 다운페이 + FHSA $2,354',     taxRefund: 0,    eiBonus: 0,  fhsaPlan: 2354 },
-  11: { tag: 'FHSA 집중',       tagType: 'done', action: '새 AWD 할부(격주 ~$224) + FHSA $1,802',          taxRefund: 0,    eiBonus: 0,  fhsaPlan: 1802 },
-  12: { tag: '연말 결산',       tagType: 'done', action: 'EI 상한 +$34 · FHSA 누적 ~$6,234 달성',          taxRefund: 0,    eiBonus: 34, fhsaPlan: 1942 }
+  1:  { tag: '진급 전',         tagType: '',     action: '1~2월 렌트 $0 · 비상금 $3,000 조기 돌파 (체킹 유지)', taxRefund: 0,    eiBonus: 0,  fhsaPlan: 0 },
+  2:  { tag: '진급 전',         tagType: '',     action: '2월 렌트 $0 · 3월 이사 목돈($1,860) CIBC 확보 완료',  taxRefund: 0,    eiBonus: 0,  fhsaPlan: 0 },
+  3:  { tag: '진급 · 3리스',    tagType: 'warn', action: '3/1 룸렌트 이사($1,860) · 3회 리스 잔고 확인',        taxRefund: 0,    eiBonus: 0,  fhsaPlan: 0 },
+  4:  { tag: '3회 급여 ★',     tagType: 'done', action: '4/30 3번째 급여 + 세금환급($1,050) → WS TFSA 파킹',   taxRefund: 1050, eiBonus: 0,  fhsaPlan: 0 },
+  5:  { tag: 'TFSA 파킹',       tagType: '',     action: '5월 한국 선송금(4/30·5/12 전) · 잉여금 WS TFSA 파킹', taxRefund: 0,    eiBonus: 0,  fhsaPlan: 0 },
+  6:  { tag: '6/22 수수료 0%',  tagType: 'done', action: '6/25(금) WS TFSA 파킹 출금 → 광주은행 ~$8,064 상환',  taxRefund: 0,    eiBonus: 0,  fhsaPlan: 0 },
+  7:  { tag: '대출 추격',       tagType: '',     action: '추가 ~$1,514 상환 · 코나 사전 인스펙션 예약',         taxRefund: 0,    eiBonus: 0,  fhsaPlan: 0 },
+  8:  { tag: '대출 추격',       tagType: '',     action: '추가 ~$1,952 상환 · 잔액 160만 원대 축소',            taxRefund: 0,    eiBonus: 0,  fhsaPlan: 0 },
+  9:  { tag: '완납 · 3리스',    tagType: 'done', action: '9/17(금) 광주은행 대출 100% 완납! (이후 FHSA 우선)',  taxRefund: 0,    eiBonus: 0,  fhsaPlan: 14 },
+  10: { tag: '3급여 · 차교체',  tagType: 'done', action: 'TFSA $1,734 + $766 다운페이 + 하반기 FHSA $2,354',   taxRefund: 0,    eiBonus: 0,  fhsaPlan: 2354 },
+  11: { tag: 'FHSA 집중',       tagType: 'done', action: '새 AWD 할부(격주 ~$224) + FHSA $1,802',               taxRefund: 0,    eiBonus: 0,  fhsaPlan: 1802 },
+  12: { tag: '연말 결산',       tagType: 'done', action: 'EI 상한 +$34 · FHSA 누적 ~$6,234 달성',               taxRefund: 0,    eiBonus: 34, fhsaPlan: 1942 }
 };
 
 const DEFAULT_ASSETS = {
-  cibc:        1766.31,
-  fhsa:        2942.38,
-  tfsa:        1734.47,
-  wsRrsp:        4359.44,
-  sunlifeRrsp:   4127.36,
-  loanKrw:       14000000,
-  updatedAt:     '2027. 1. 1.',
-  cibcUpdatedAt: '2027-01-01T00:00:00.000Z'
+  cibc:                1436.97,
+  wsChequing:          322.37,
+  fhsa:                2927.85,
+  tfsa:                1734.47,
+  wsRrsp:              4327.00,
+  sunlifeRrsp:         4127.36,
+  loanKrw:             14000000,
+  updatedAt:           '2027. 1. 1.',
+  cibcUpdatedAt:       '2027-01-01T00:00:00.000Z',
+  wsChequingUpdatedAt: '2027-01-01T00:00:00.000Z'
 };
 
 const LIVING_BUDGET = 600;
 
 const ACCOUNT_DEFS = [
-  { id: 'cibc',        name: 'CIBC 체킹',     sub: '가용 현금 · 운영 버퍼', currency: 'CAD', color: 'blue',   group: 'asset', tag: '' },
-  { id: 'fhsa',        name: 'WS FHSA',       sub: '내 집 마련 비과세',    currency: 'CAD', color: 'green',  group: 'asset', tag: '' },
-  { id: 'tfsa',        name: 'WS TFSA',       sub: '10월 차량 다운페이',   currency: 'CAD', color: 'teal',   group: 'asset', tag: '차량용' },
-  { id: 'wsRrsp',      name: 'WS RRSP',       sub: '개인 은퇴 계좌',       currency: 'CAD', color: 'blue',   group: 'asset', tag: '' },
-  { id: 'sunlifeRrsp', name: 'Sunlife RRSP',  sub: '회사 4%+5% 매칭',      currency: 'CAD', color: 'orange', group: 'asset', tag: '9% 매칭' },
-  { id: 'loanKrw',     name: '광주은행 대출', sub: 'PRIME플러스론3 · 9.51%', currency: 'KRW', color: 'red',  group: 'debt',  tag: '9/17 완납' }
+  { id: 'cibc',        name: 'CIBC 체킹',     sub: '고정비 · 비상금 · 운영 버퍼',   currency: 'CAD', color: 'blue',   group: 'asset', tag: '고정비' },
+  { id: 'wsChequing',  name: 'WS 체킹',       sub: '월 $600 생활비 전용 통장',     currency: 'CAD', color: 'teal',   group: 'asset', tag: '생활비' },
+  { id: 'fhsa',        name: 'WS FHSA',       sub: '하반기 우선 · 절세 비과세',    currency: 'CAD', color: 'green',  group: 'asset', tag: '하반기' },
+  { id: 'tfsa',        name: 'WS TFSA',       sub: '상반기 CBIL 파킹 · 10월 차',   currency: 'CAD', color: 'teal',   group: 'asset', tag: '파킹·차' },
+  { id: 'wsRrsp',      name: 'WS RRSP',       sub: '개인 은퇴 계좌',               currency: 'CAD', color: 'blue',   group: 'asset', tag: '' },
+  { id: 'sunlifeRrsp', name: 'Sunlife RRSP',  sub: '회사 4%+5% 매칭',              currency: 'CAD', color: 'orange', group: 'asset', tag: '9% 매칭' },
+  { id: 'loanKrw',     name: '광주은행 대출', sub: 'PRIME플러스론3 · 9.51%',       currency: 'KRW', color: 'red',    group: 'debt',  tag: '9/17 완납' }
 ];
 
 let state = {
@@ -2166,12 +2176,25 @@ function loadState() {
     if (!raw) return;
     const saved = JSON.parse(raw);
     if (saved && typeof saved === 'object') {
+      const needsWsChequingMigration = !saved.assets || saved.assets.wsChequing === undefined;
       state = {
         ...state,
         ...saved,
         hideIncome: true, // Always start hidden by default when opening app
         assets: { ...DEFAULT_ASSETS, ...(saved.assets || {}) }
       };
+      // One-time migration to split CIBC (fixed, net of $137.29 AMEX) & WS Chequing ($600 living)
+      if (needsWsChequingMigration) {
+        const nowIso = new Date().toISOString();
+        state.assets.cibc = DEFAULT_ASSETS.cibc;
+        state.assets.wsChequing = DEFAULT_ASSETS.wsChequing;
+        state.assets.fhsa = DEFAULT_ASSETS.fhsa;
+        state.assets.tfsa = DEFAULT_ASSETS.tfsa;
+        state.assets.wsRrsp = DEFAULT_ASSETS.wsRrsp;
+        state.assets.cibcUpdatedAt = nowIso;
+        state.assets.wsChequingUpdatedAt = nowIso;
+        state.assets.updatedAt = DEFAULT_ASSETS.updatedAt;
+      }
       if (!state.month || state.month < 1 || state.month > 12) state.month = 1;
       if (!state.promoMonth || state.promoMonth < 1 || state.promoMonth > 13) state.promoMonth = 3;
       if (!state.payPre || isNaN(state.payPre)) state.payPre = 1766.13;
@@ -2181,6 +2204,7 @@ function loadState() {
       if (!Array.isArray(state.applePayTxns)) state.applePayTxns = [];
       if (!['assets', 'month', 'roadmap'].includes(state.tab)) state.tab = 'assets';
       if (!['calendar', 'list'].includes(state.monthViewMode)) state.monthViewMode = 'calendar';
+      if (needsWsChequingMigration) saveState();
     }
   } catch (e) {}
 }
@@ -2385,7 +2409,7 @@ function buildMonthItems(m) {
   });
 
   pays.slice(0, 2).forEach((dt, i) => {
-    items.push({ key: `2027-${pad2(m)}-living-${i + 1}`, day: dt.getDate(), dateLabel: `${m}/${dt.getDate()}(금)`, title: `생활비 ${i + 1}차`, sub: '', amount: 300, cat: 'life' });
+    items.push({ key: `2027-${pad2(m)}-living-${i + 1}`, day: dt.getDate(), dateLabel: `${m}/${dt.getDate()}(금)`, title: `생활비 ${i + 1}차`, sub: 'CIBC → WS 체킹 이체', amount: 300, cat: 'life' });
   });
 
   const phoneAdj = adjustToNextBizDay(m, 10, 'CA');
@@ -2439,15 +2463,17 @@ function normalizeCard(raw) {
   const s = String(raw || '').trim();
   const low = s.toLowerCase();
   if (!s) return '기타';
-  if (/amex|american\s*express|bonvoy|marriott/.test(low)) return 'AMEX';
+  if (/amex|american\s*express|bonvoy|marriott|cobalt/.test(low)) return 'AMEX';
+  if (/wealthsimple|ws\s*체크|ws\s*cash|ws\s*card|ws\s*prepaid|ws\s*chequing/.test(low)) return 'WS 체크';
   if (/\btd\b|td\s*visa|td\s*cash|td\s*aeroplan/.test(low)) return 'TD';
-  if (/cibc|debit|chequing|체크/.test(low)) return 'CIBC 체크';
+  if (/cibc|interac|debit|chequing|체크/.test(low)) return 'CIBC 체크';
   if (/cash|현금/.test(low)) return '현금';
   return s.slice(0, 14);
 }
 
 function cardStyleKey(normCard) {
   if (normCard === 'AMEX') return 'amex';
+  if (normCard === 'WS 체크') return 'ws';
   if (normCard === 'TD') return 'td';
   if (normCard === 'CIBC 체크') return 'cibc';
   return 'other';
@@ -2459,10 +2485,14 @@ function getMonthTxns(m) {
     .sort((a, b) => (b.day - a.day) || String(b.timestamp || '').localeCompare(String(a.timestamp || '')));
 }
 
-function getCibcAutoDeduction() {
-  const baseTs = state.assets.cibcUpdatedAt || '2027-01-01T00:00:00.000Z';
+// WS Chequing is the dedicated $600 living-expense hub:
+// - WS 체크 payments deduct directly from WS Chequing
+// - CIBC 체크 payments (Costco etc.) are immediately reimbursed via e-Transfer from WS Chequing
+function getWsChequingAutoDeduction() {
+  const baseTs = state.assets.wsChequingUpdatedAt || '2027-01-01T00:00:00.000Z';
   const sum = (state.applePayTxns || []).reduce((acc, t) => {
-    if (normalizeCard(t.card) === 'CIBC 체크' && Number(t.amount) > 0 && String(t.timestamp || '') > baseTs) {
+    const nc = normalizeCard(t.card);
+    if ((nc === 'WS 체크' || nc === 'CIBC 체크') && Number(t.amount) > 0 && String(t.timestamp || '') > baseTs) {
       return acc + Number(t.amount);
     }
     return acc;
@@ -2470,9 +2500,30 @@ function getCibcAutoDeduction() {
   return Number(sum.toFixed(2));
 }
 
+// AMEX / TD living-expense charges since last WS Chequing balance sync (earmarked to pay from WS Chequing)
+function getWsPendingCardPayoff() {
+  const baseTs = state.assets.wsChequingUpdatedAt || '2027-01-01T00:00:00.000Z';
+  const sum = (state.applePayTxns || []).reduce((acc, t) => {
+    const nc = normalizeCard(t.card);
+    if ((nc === 'AMEX' || nc === 'TD') && Number(t.amount) > 0 && String(t.timestamp || '') > baseTs) {
+      return acc + Number(t.amount);
+    }
+    return acc;
+  }, 0);
+  return Number(sum.toFixed(2));
+}
+
+function getEffectiveWsChequing() {
+  const base = Number(state.assets.wsChequing) || 0;
+  return Math.max(0, Number((base - getWsChequingAutoDeduction()).toFixed(2)));
+}
+
 function getEffectiveCibcCash() {
-  const base = Number(state.assets.cibc) || 0;
-  return Math.max(0, Number((base - getCibcAutoDeduction()).toFixed(2)));
+  return Math.max(0, Number((Number(state.assets.cibc) || 0).toFixed(2)));
+}
+
+function getTotalEffectiveCash() {
+  return Number((getEffectiveCibcCash() + getEffectiveWsChequing()).toFixed(2));
 }
 
 function computeMonthFinancials(m, items) {
@@ -2489,7 +2540,7 @@ function computeMonthFinancials(m, items) {
   const income = getEffectiveIncome(m);
   const surplus = Number((income - totalScheduled).toFixed(2));
 
-  const cardTotals = { amex: 0, td: 0, cibc: 0, other: 0 };
+  const cardTotals = { amex: 0, ws: 0, td: 0, cibc: 0, other: 0 };
   txns.forEach(t => {
     const k = cardStyleKey(normalizeCard(t.card));
     cardTotals[k] = Number((cardTotals[k] + Number(t.amount || 0)).toFixed(2));
@@ -2748,6 +2799,7 @@ function showToast(msg) {
 // ─── Render TAB 1: Assets / Fintech Home ───
 function getAccountIconSVG(id) {
   if (id === 'cibc') return '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg>';
+  if (id === 'wsChequing') return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/><path d="M21 12H15a2 2 0 0 0 0 4h6v-4z"/></svg>';
   if (id === 'fhsa') return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg>';
   if (id === 'tfsa') return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 17h14l1-5-2.5-5h-11L4 12l1 5z"/><circle cx="7.5" cy="17" r="1.5"/><circle cx="16.5" cy="17" r="1.5"/></svg>';
   if (id === 'wsRrsp' || id === 'sunlifeRrsp') return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>';
@@ -2759,8 +2811,11 @@ function renderAssets() {
   const fx = state.fxRate > 0 ? state.fxRate : DEFAULT_FX;
   const m = state.month;
 
-  const cibcDeduct = getCibcAutoDeduction();
-  const cash = getEffectiveCibcCash();
+  const cibcCash = getEffectiveCibcCash();
+  const wsCash = getEffectiveWsChequing();
+  const wsDeduct = getWsChequingAutoDeduction();
+  const wsPending = getWsPendingCardPayoff();
+  const cash = getTotalEffectiveCash();
   const invest = (Number(a.fhsa) || 0) + (Number(a.tfsa) || 0) + (Number(a.wsRrsp) || 0) + (Number(a.sunlifeRrsp) || 0);
   const totalAssets = cash + invest;
   const loanCad = (Number(a.loanKrw) || 0) / fx;
@@ -2796,13 +2851,22 @@ function renderAssets() {
   document.getElementById('openAiKeyBtn').textContent = state.geminiApiKey ? 'AI 키 관리' : 'AI 키 설정';
 
   const renderGroup = (group) => ACCOUNT_DEFS.filter(d => d.group === group).map(def => {
-    const val = def.id === 'cibc' ? cash : (Number(a[def.id]) || 0);
+    const val = def.id === 'cibc'
+      ? cibcCash
+      : (def.id === 'wsChequing' ? wsCash : (Number(a[def.id]) || 0));
     const isKrw = def.currency === 'KRW';
     const primaryAmt = isKrw ? fmtKRW(val) : fmtCAD(val);
-    const subAmt = isKrw
-      ? `약 ${fmtCAD(val / fx)}`
-      : (def.id === 'cibc' && cibcDeduct > 0 ? `체크결제 -${fmtCAD(cibcDeduct)}` : '');
-    const pillHtml = def.tag ? `<span class="pill-tag ${def.color === 'red' ? 'pill-warn' : 'pill-ca'}">${def.tag}</span>` : '';
+    let subAmt = '';
+    if (isKrw) {
+      subAmt = `약 ${fmtCAD(val / fx)}`;
+    } else if (def.id === 'wsChequing') {
+      const notes = [];
+      if (wsDeduct > 0) notes.push(`차감 -${fmtCAD(wsDeduct)}`);
+      if (wsPending > 0) notes.push(`카드대기 ${fmtCAD(wsPending)}`);
+      subAmt = notes.join(' · ');
+    }
+    const pillClass = def.color === 'red' ? 'pill-warn' : (def.id === 'wsChequing' ? 'pill-kr' : 'pill-ca');
+    const pillHtml = def.tag ? `<span class="pill-tag ${pillClass}">${def.tag}</span>` : '';
     return `
       <button class="account-row" type="button" data-acct="${def.id}">
         <span class="acct-icon ${def.color}">${getAccountIconSVG(def.id)}</span>
@@ -2839,7 +2903,7 @@ function renderLivingBudgetCard(m, fin) {
 
   document.getElementById('livingCardLabel').textContent = fin.isPastMonth && fin.txns.length > 0
     ? `${m}월 생활비 (확정 · ${fin.txns.length}건)`
-    : `${m}월 생활비 · 애플페이${fin.txns.length ? ` (${fin.txns.length}건)` : ''}`;
+    : `${m}월 생활비 · WS 체킹${fin.txns.length ? ` (${fin.txns.length}건)` : ''}`;
 
   const spentEl = document.getElementById('livingSpentVal');
   spentEl.textContent = fmtCAD(spent);
@@ -2868,17 +2932,21 @@ function renderLivingBudgetCard(m, fin) {
 
   const chipsEl = document.getElementById('livingCardChips');
   const ct = fin.cardTotals;
+  const wsCash = getEffectiveWsChequing();
+  const wsPending = getWsPendingCardPayoff();
   const chipList = [];
+  chipList.push(`<span class="card-chip"><span class="card-chip-dot ws"></span>WS 체킹 <strong class="num">${fmtCAD(wsCash)}</strong></span>`);
+  if (wsPending > 0) {
+    const wsAfterCard = Math.max(0, Number((wsCash - wsPending).toFixed(2)));
+    chipList.push(`<span class="card-chip"><span class="card-chip-dot amex"></span>카드대기 제외 <strong class="num">${fmtCAD(wsAfterCard)}</strong></span>`);
+  }
   if (ct.amex > 0)  chipList.push(`<span class="card-chip"><span class="card-chip-dot amex"></span>AMEX <strong class="num">${fmtCAD(ct.amex)}</strong></span>`);
+  if (ct.ws > 0)    chipList.push(`<span class="card-chip"><span class="card-chip-dot ws"></span>WS 체크 <strong class="num">${fmtCAD(ct.ws)}</strong></span>`);
+  if (ct.cibc > 0)  chipList.push(`<span class="card-chip"><span class="card-chip-dot cibc"></span>CIBC→이체 <strong class="num">${fmtCAD(ct.cibc)}</strong></span>`);
   if (ct.td > 0)    chipList.push(`<span class="card-chip"><span class="card-chip-dot td"></span>TD <strong class="num">${fmtCAD(ct.td)}</strong></span>`);
-  if (ct.cibc > 0)  chipList.push(`<span class="card-chip"><span class="card-chip-dot cibc"></span>CIBC 체크 <strong class="num">${fmtCAD(ct.cibc)}</strong></span>`);
   if (ct.other > 0) chipList.push(`<span class="card-chip"><span class="card-chip-dot other"></span>현금·기타 <strong class="num">${fmtCAD(ct.other)}</strong></span>`);
 
-  if (chipList.length) {
-    chipsEl.innerHTML = chipList.join('');
-  } else {
-    chipsEl.innerHTML = `<span style="font-size:11.5px;color:var(--text-3)">${isApplePayConnected() ? '애플페이 시트 연결됨 · 결제 시 자동 기록' : '애플페이 결제 시 자동 집계 · 우측 추가 버튼으로 직접 기록'}</span>`;
-  }
+  chipsEl.innerHTML = chipList.join('');
   setApSyncVisual(false);
 }
 
@@ -3232,7 +3300,16 @@ function renderCalendarSection(m, items) {
       const normCard = normalizeCard(tx.card);
       const ck = cardStyleKey(normCard);
       const srcLabel = tx.source === 'manual' ? '직접 입력' : '애플페이';
-      const cardMeta = normCard === 'CIBC 체크' ? `${srcLabel} · CIBC 현금 차감` : `${srcLabel} · $600 예산`;
+      const cardMeta = normCard === 'WS 체크'
+        ? `${srcLabel} · WS 체킹 즉시 차감`
+        : (normCard === 'CIBC 체크'
+          ? `${srcLabel} · WS→CIBC 이체 차감`
+          : (normCard === 'AMEX' || normCard === 'TD'
+            ? `${srcLabel} · WS 체킹 카드결제 대기`
+            : `${srcLabel} · $600 예산`));
+      const cardPillClass = ck === 'cibc'
+        ? 'pill-warn'
+        : (ck === 'ws' ? 'pill-kr' : (ck === 'td' ? 'pill-free' : 'pill-ca'));
       return `
         <div class="txn-row">
           <span class="txn-icon ${ck}" aria-hidden="true">
@@ -3241,7 +3318,7 @@ function renderCalendarSection(m, items) {
           <span class="row-main">
             <span class="row-title-line">
               <span class="row-title">${escHtml(tx.merchant)}</span>
-              <span class="pill-tag ${ck === 'cibc' ? 'pill-warn' : (ck === 'td' ? 'pill-free' : 'pill-ca')}">${escHtml(normCard)}</span>
+              <span class="pill-tag ${cardPillClass}">${escHtml(normCard)}</span>
             </span>
             <span class="row-meta">${cardMeta}</span>
           </span>
@@ -3277,7 +3354,7 @@ function renderCalendarSection(m, items) {
 // ─── Render TAB 3: Roadmap (Live Asset Linked!) ───
 function renderRoadmap() {
   const a = state.assets;
-  const cashNow = getEffectiveCibcCash();
+  const cashNow = getTotalEffectiveCash();
   const cashPct = Math.min(100, Math.round((cashNow / 4022) * 100));
   const loanNow = Math.max(0, Number(a.loanKrw) || 0);
   const loanPaidPct = Math.min(100, Math.max(0, Math.round(((14000000 - loanNow) / 14000000) * 100)));
@@ -3288,7 +3365,7 @@ function renderRoadmap() {
     <div class="goal-card">
       <div>
         <div class="goal-top">
-          <span class="goal-label">비상금+버퍼</span>
+          <span class="goal-label">체킹 현금 합계</span>
           <span class="goal-badge green">${cashPct}%</span>
         </div>
         <div class="goal-val num">${fmtCADShort(cashNow)}</div>
@@ -3310,11 +3387,11 @@ function renderRoadmap() {
     <div class="goal-card">
       <div>
         <div class="goal-top">
-          <span class="goal-label">10월 차 다운페이</span>
+          <span class="goal-label">WS TFSA 파킹·차</span>
           <span class="goal-badge">${carPct}%</span>
         </div>
         <div class="goal-val num">${fmtCADShort(a.tfsa)}</div>
-        <div class="goal-sub">목표 $2,500 (2단 콤보)</div>
+        <div class="goal-sub">상반기 CBIL · 10월 차 $2.5k</div>
       </div>
       <div class="progress-track"><div class="progress-fill" style="width:${carPct}%"></div></div>
     </div>
@@ -3325,7 +3402,7 @@ function renderRoadmap() {
           <span class="goal-badge green">${fhsaPct}%</span>
         </div>
         <div class="goal-val num">${fmtCADShort(a.fhsa)}</div>
-        <div class="goal-sub">연말 목표 ~$9,444</div>
+        <div class="goal-sub">하반기 우선 · 목표 ~$9,444</div>
       </div>
       <div class="progress-track"><div class="progress-fill green" style="width:${fhsaPct}%"></div></div>
     </div>
@@ -3478,12 +3555,16 @@ function openAccountSheet(id) {
   editingAccountId = id;
   document.getElementById('acctSheetTitle').textContent = def.name;
   document.getElementById('acctFieldLabel').textContent = def.currency === 'KRW' ? '대출 잔액 (원)' : '현재 잔액 (CAD)';
-  document.getElementById('acctFieldHint').textContent = id === 'cibc'
-    ? '저장 시점 이후의 CIBC 체크 결제만 자동 차감됩니다'
-    : def.sub;
+  document.getElementById('acctFieldHint').textContent = id === 'wsChequing'
+    ? '저장 시점 이후의 WS 체크·CIBC(이체) 결제가 자동 차감되고, 아멕스 결제는 대기액으로 표시됩니다'
+    : (id === 'cibc'
+      ? '고정비·비상금 전용 · 미결제 아멕스 카드값은 제외하고 입력해 주세요'
+      : def.sub);
   const inp = document.getElementById('acctAmountInput');
   inp.step = def.currency === 'KRW' ? '1' : '0.01';
-  inp.value = id === 'cibc' ? getEffectiveCibcCash() : (state.assets[id] ?? 0);
+  inp.value = id === 'cibc'
+    ? getEffectiveCibcCash()
+    : (id === 'wsChequing' ? getEffectiveWsChequing() : (state.assets[id] ?? 0));
   document.getElementById('acctLastUpdated').textContent = state.assets.updatedAt ? `최근 수정: ${state.assets.updatedAt}` : '';
   openSheetById('accountSheet');
   setTimeout(() => { inp.focus(); inp.select(); }, 340);
@@ -3497,6 +3578,8 @@ function saveAccountEdit() {
     state.assets.updatedAt = new Date().toLocaleDateString('ko-KR');
     if (editingAccountId === 'cibc') {
       state.assets.cibcUpdatedAt = new Date().toISOString();
+    } else if (editingAccountId === 'wsChequing') {
+      state.assets.wsChequingUpdatedAt = new Date().toISOString();
     }
     saveState();
     renderAll();
@@ -3515,6 +3598,7 @@ const SCAN_FIELDS = [
   { key: 'wsRrsp',      el: 'scanWsRrsp' },
   { key: 'sunlifeRrsp', el: 'scanSunlife' },
   { key: 'cibc',        el: 'scanCibc' },
+  { key: 'wsChequing',  el: 'scanWsChequing' },
   { key: 'loanKrw',     el: 'scanLoan' }
 ];
 
@@ -3576,10 +3660,11 @@ Return ONLY a valid JSON object with these exact keys (use numeric value if clea
   "tfsa": number or null (Wealthsimple TFSA balance in CAD),
   "wsRrsp": number or null (Wealthsimple RRSP balance in CAD),
   "sunlifeRrsp": number or null (Sun Life Group RRSP / Pension balance in CAD),
-  "cibc": number or null (CIBC Chequing cash balance in CAD),
+  "cibc": number or null (CIBC Chequing cash balance in CAD; only if this is a CIBC screenshot),
+  "wsChequing": number or null (Wealthsimple Chequing / Spend & Save Chequing total balance in CAD; only if this is a Wealthsimple screenshot),
   "loanKrw": number or null (Korean bank loan remaining balance in KRW integer, e.g. 13766647)
 }
-Important: Only populate fields actually visible in this screenshot. Do not confuse Sun Life RRSP with Wealthsimple RRSP. Return raw JSON only.`;
+Important: Only populate fields actually visible in this screenshot. Do not confuse Wealthsimple Chequing with CIBC Chequing, and do not confuse Sun Life RRSP with Wealthsimple RRSP. Return raw JSON only.`;
 
   let lastErr = '';
   for (const model of models) {
@@ -3619,7 +3704,8 @@ function parseOcrText(rawText) {
   const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
   const fullLower = text.toLowerCase();
   const isSunlife = /sun\s*life|sunlife|group\s*rrsp|pension/i.test(text);
-  const isCibc = /cibc|chequing|smart\s*account/i.test(text);
+  const isWealthsimple = /wealthsimple|spend\s*&\s*save|\btfsa\b|\bfhsa\b/i.test(text);
+  const isCibc = /\bcibc\b|deposit\s*accounts|smart\s*account/i.test(text) && !isWealthsimple;
 
   function extractDollarNear(idx) {
     const windowStr = lines.slice(idx, Math.min(lines.length, idx + 4)).join(' ');
@@ -3643,7 +3729,11 @@ function parseOcrText(rawText) {
         else if (!isSunlife && out.wsRrsp === undefined) out.wsRrsp = v;
       }
     }
-    if ((/chequing|cibc/i.test(line) || isCibc) && out.cibc === undefined && /chequing|smart|balance|cad/i.test(line)) {
+    if (isWealthsimple && /chequing|checking/i.test(line) && out.wsChequing === undefined) {
+      const v = extractDollarNear(idx);
+      if (v !== null) out.wsChequing = v;
+    }
+    if (isCibc && out.cibc === undefined && /chequing|smart|balance|cad/i.test(line)) {
       const v = extractDollarNear(idx);
       if (v !== null) out.cibc = v;
     }
@@ -3737,6 +3827,7 @@ function applyScannedAssets() {
       if (n >= 0) {
         state.assets[f.key] = f.key === 'loanKrw' ? Math.round(n) : Number(n.toFixed(2));
         if (f.key === 'cibc') state.assets.cibcUpdatedAt = new Date().toISOString();
+        if (f.key === 'wsChequing') state.assets.wsChequingUpdatedAt = new Date().toISOString();
         updated++;
       }
     }
